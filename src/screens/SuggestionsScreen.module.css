@@ -1,80 +1,86 @@
 .container {
-  max-width: 800px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--dna-muted);
 }
 
 .heading {
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 700;
-  margin-bottom: 4px;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--dna-ink);
 }
 
 .subtitle {
-  font-size: 13px;
-  color: var(--color-subText);
-  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--dna-muted);
+  margin-top: 2px;
 }
 
 .chips {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
-.chip {
-  padding: 5px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-card);
-  font-size: 12px;
-  color: var(--color-subText);
-  font-weight: 500;
-  transition: all 0.15s;
-}
-
-.chip:hover {
-  opacity: 0.8;
-}
-
-.chipActive {
-  color: #fff !important;
+.chipCode {
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 
 .empty {
   text-align: center;
-  padding: 60px 20px;
-  color: var(--color-subText);
-  font-size: 14px;
+  padding: 56px 20px;
+  font-family: var(--font-display);
+  color: var(--dna-muted);
+  font-size: 15px;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  overflow: hidden;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--color-card);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.15s;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--dna-surface);
+  transition: background-color var(--dur-micro) var(--ease-shutter);
+}
+
+.item + .item {
+  border-top: 1px solid var(--dna-hairline);
 }
 
 .item:hover {
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--dna-surface-subtle) 42%, var(--dna-surface));
 }
 
 .index {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
-  color: var(--color-muted);
+  color: var(--dna-muted);
   font-weight: 500;
   flex-shrink: 0;
-  width: 50px;
+  width: 24px;
 }
 
 .itemContent {
@@ -85,49 +91,88 @@
 .itemTitle {
   font-size: 14px;
   font-weight: 500;
+  color: var(--dna-ink);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 2px;
+  gap: 6px 8px;
+  margin-bottom: 5px;
 }
 
 .itemMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 8px;
   font-size: 12px;
-  color: var(--color-subText);
+  color: var(--dna-muted);
 }
 
 .categoryTag {
-  background: var(--color-background);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--dna-surface-subtle);
   padding: 1px 8px;
-  border-radius: 10px;
+  clip-path: var(--cut-xs);
+}
+
+.miniBar {
+  width: 48px;
+  height: 3px;
+  background: var(--dna-hairline);
+  overflow: hidden;
+}
+
+.miniFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--dna-accent);
+  transform-origin: left center;
 }
 
 .progress {
-  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--dna-muted);
 }
 
 .overdueTag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   padding: 1px 8px;
-  border-radius: 10px;
-  background: #FFF3E0;
-  color: var(--color-warning);
+  clip-path: var(--cut-xs);
+  background: var(--dna-warning-soft);
+  color: var(--dna-warning);
   font-weight: 500;
 }
 
 .overdueCritical {
-  background: #FFEBEE;
-  color: var(--color-danger);
+  background: var(--dna-danger);
+  color: var(--dna-on-danger);
+  font-weight: 600;
 }
 
 .quadrantBadge {
+  font-family: var(--font-mono);
   font-size: 11px;
   padding: 3px 10px;
-  border-radius: 12px;
+  clip-path: var(--cut-xs);
   font-weight: 600;
   flex-shrink: 0;
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+@media (max-width: 640px) {
+  .heading {
+    font-size: 26px;
+  }
+
+  .item {
+    padding: 12px 14px;
+    gap: 10px;
+  }
 }

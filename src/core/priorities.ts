@@ -1,6 +1,6 @@
+import { daysUntil } from "./date";
 import { colors } from "./theme";
 import type { ImportanceLevel, Quadrant, Task, UrgencyLevel } from "./types";
-import { daysUntil } from "./date";
 
 export const importanceLabelMap: Record<ImportanceLevel, string> = {
   important: "重要任务",

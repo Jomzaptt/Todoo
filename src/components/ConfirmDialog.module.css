@@ -1,32 +1,57 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.35);
+  background: var(--dna-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: var(--z-modal);
+  animation: backdropIn var(--dur-micro) var(--ease-shutter);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.dialogFrame {
+  position: relative;
+  z-index: 1;
+  width: min(380px, calc(100vw - 32px));
+  animation: dialogIn 220ms var(--ease-fluid);
 }
 
 .dialog {
-  background: var(--color-card);
-  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.horizon {
+  width: 100%;
+  height: 2px;
+  background: var(--dna-horizon);
+}
+
+.body {
   padding: 24px;
-  width: min(360px, calc(100vw - 32px));
-  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
 }
 
 .title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--dna-ink);
   margin-bottom: 8px;
 }
 
 .message {
-  color: var(--color-subText);
+  font-family: var(--font-display);
+  color: var(--dna-muted);
   font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 20px;
+  line-height: 1.6;
+  margin-bottom: 22px;
 }
 
 .actions {
@@ -35,32 +60,83 @@
   gap: 10px;
 }
 
-.cancelBtn,
-.confirmBtn {
-  padding: 8px 18px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+.cancelBtn {
+  display: inline-flex;
+  padding: 1px;
+  border: none;
+  clip-path: var(--cut-xs);
+  background: var(--dna-border-solid);
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
+}
+
+.cancelInner {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  clip-path: var(--cut-xs);
+  background: var(--dna-surface);
+  color: var(--dna-ink);
   font-size: 13px;
   font-weight: 500;
-  background: var(--color-card);
-  color: var(--color-text);
+  transition: background-color var(--dur-micro) var(--ease-shutter);
 }
 
-.cancelBtn:hover {
-  background: var(--color-background);
+.cancelBtn:hover .cancelInner {
+  background: var(--dna-surface-subtle);
 }
 
 .confirmBtn {
-  background: var(--color-primary);
-  color: #fff;
-  border-color: var(--color-primary);
+  padding: 8px 18px;
+  border: none;
+  clip-path: var(--cut-xs);
+  background: var(--dna-accent);
+  color: var(--dna-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    opacity var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
 }
 
 .confirmBtn:hover {
   opacity: 0.9;
 }
 
+.cancelBtn:active,
+.confirmBtn:active {
+  transform: scale(0.97);
+}
+
 .confirmBtn.danger {
-  background: var(--color-danger);
-  border-color: var(--color-danger);
+  background: var(--dna-danger);
+  color: var(--dna-on-danger);
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogFrame {
+    animation-name: backdropIn;
+    animation-duration: var(--dur-still);
+  }
 }

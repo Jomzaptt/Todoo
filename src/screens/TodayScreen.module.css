@@ -1,58 +1,161 @@
 .container {
-  max-width: 800px;
+  width: 100%;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--dna-muted);
+}
+
+.dateRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .heading {
-  font-size: 22px;
+  font-size: 32px;
   font-weight: 700;
-  margin-bottom: 12px;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--dna-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.stats {
-  font-size: 13px;
-  color: var(--color-subText);
-  margin-bottom: 16px;
+.weekday {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--dna-muted);
+  line-height: 1.1;
 }
 
-.overdue {
-  color: var(--color-danger);
+.overdueNote {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 500;
+  color: var(--dna-danger);
+  margin-top: 2px;
+}
+
+.ringWrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringSvg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--dna-hairline);
+  stroke-width: 3;
+}
+
+.ringProgress {
+  fill: none;
+  stroke: var(--dna-accent);
+  stroke-width: 3;
+  stroke-linecap: butt;
+  transition:
+    stroke-dashoffset var(--dur-macro) var(--ease-fluid),
+    stroke var(--dur-micro) var(--ease-shutter);
+}
+
+.ringDone {
+  stroke: var(--dna-success);
+}
+
+.ringText {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dna-ink);
+}
+
+.ringTextDone {
+  color: var(--dna-success);
 }
 
 .chips {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 
-.chip {
-  padding: 5px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-card);
-  font-size: 12px;
-  color: var(--color-subText);
-  font-weight: 500;
-  transition: all 0.15s;
-}
-
-.chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.chipActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+.emptyFrame {
+  margin-top: 8px;
 }
 
 .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   text-align: center;
-  padding: 60px 20px;
-  color: var(--color-subText);
-  font-size: 14px;
+  padding: 56px 20px;
+}
+
+.emptyIcon {
+  color: var(--dna-muted);
+}
+
+.emptyText {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--dna-muted);
+}
+
+.emptyAction {
+  margin-top: 4px;
+  padding: 8px 20px;
+  border: none;
+  clip-path: var(--cut-xs);
+  background: var(--dna-accent);
+  color: var(--dna-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    opacity var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
+}
+
+.emptyAction:hover {
+  opacity: 0.9;
+}
+
+.emptyAction:active {
+  transform: scale(0.97);
 }
 
 .group {
@@ -63,19 +166,42 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .groupName {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--color-text);
+  letter-spacing: 0.02em;
+  color: var(--dna-ink);
 }
 
 .groupCount {
-  font-size: 12px;
-  color: var(--color-subText);
-  background: var(--color-background);
-  padding: 1px 8px;
-  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--dna-muted);
+  background: var(--dna-surface-subtle);
+  padding: 1px 7px;
+  clip-path: var(--cut-xs);
+}
+
+.overdueDot {
+  width: 6px;
+  height: 6px;
+  background: var(--dna-danger);
+}
+
+.slabInner {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .heading {
+    font-size: 28px;
+  }
+
+  .weekday {
+    font-size: 18px;
+  }
 }

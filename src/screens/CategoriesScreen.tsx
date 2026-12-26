@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Trash2 } from "lucide-react";
-import { importanceColorMap, importanceLabelMap, type ImportanceLevel } from "../core";
-import ConfirmDialog from "../components/ConfirmDialog";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import Chip from "../components/Chip";
+import { useConfirm } from "../components/ConfirmDialog";
+import { type ImportanceLevel, importanceLabelMap } from "../core";
 import { useTodoStore } from "../store/useTodoStore";
 import styles from "./CategoriesScreen.module.css";
 
@@ -15,17 +16,28 @@ export default function CategoriesScreen() {
   const removeCategory = useTodoStore((s) => s.removeCategory);
   const reorderCategory = useTodoStore((s) => s.reorderCategory);
   const addTask = useTodoStore((s) => s.addTask);
+  const confirm = useConfirm();
 
   const [newCategoryName, setNewCategoryName] = useState("");
   const [editingCategoryId, setEditingCategoryId] = useState<number | null>(null);
   const [editCategoryName, setEditCategoryName] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
+  const editInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (editingCategoryId !== null) {
+      editInputRef.current?.focus();
+    }
+  }, [editingCategoryId]);
 
   const [taskTitle, setTaskTitle] = useState("");
   const [taskNote, setTaskNote] = useState("");
   const [taskDeadline, setTaskDeadline] = useState("");
   const [taskImportance, setTaskImportance] = useState<ImportanceLevel>("secondary");
   const [taskCategoryId, setTaskCategoryId] = useState<number | null>(null);
+
+  const deadlineId = useId();
+  const importanceLabelId = useId();
+  const categoryLabelId = useId();
 
   useEffect(() => {
     if (categories.length === 0) {
@@ -36,6 +48,14 @@ export default function CategoriesScreen() {
       setTaskCategoryId(categories[0].id);
     }
   }, [categories, taskCategoryId]);
+
+  const taskCountByCategory = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const task of tasks) {
+      counts.set(task.categoryId, (counts.get(task.categoryId) ?? 0) + 1);
+    }
+    return counts;
+  }, [tasks]);
 
   const handleAddCategory = async () => {
     const trimmed = newCategoryName.trim();
@@ -57,10 +77,16 @@ export default function CategoriesScreen() {
     setEditingCategoryId(null);
   };
 
-  const handleDeleteCategory = async () => {
-    if (deleteTarget === null) return;
-    await removeCategory(deleteTarget);
-    setDeleteTarget(null);
+  const handleDeleteCategory = async (categoryId: number, name: string) => {
+    const confirmed = await confirm({
+      title: "删除分类",
+      message: `删除「${name}」将同时移除其下所有任务，确定继续？`,
+      confirmLabel: "删除",
+      danger: true,
+    });
+    if (confirmed) {
+      await removeCategory(categoryId);
+    }
   };
 
   const handleAddTask = async () => {
@@ -81,174 +107,202 @@ export default function CategoriesScreen() {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.heading}>任务分类</h1>
+      <header className={styles.header}>
+        <span className={styles.eyebrow}>STRUCTURE · TASKS</span>
+        <h1 className={styles.heading}>任务分类</h1>
+        <div className="dna-dash" aria-hidden="true" />
+      </header>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>新建分类</h2>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>01 · 新建分类</h2>
         <div className={styles.inputRow}>
-          <input
-            className={styles.input}
-            value={newCategoryName}
-            onChange={(e) => setNewCategoryName(e.target.value)}
-            placeholder="输入分类名称..."
-            onKeyDown={(e) => e.key === "Enter" && handleAddCategory()}
-          />
-          <button className={styles.btnPrimary} onClick={handleAddCategory}>
+          <div className={`dna-frame dna-frame-input dna-cut-xs ${styles.inputFrame}`}>
+            <input
+              className={`dna-frame-inner dna-cut-xs ${styles.input}`}
+              value={newCategoryName}
+              onChange={(e) => setNewCategoryName(e.target.value)}
+              placeholder="输入分类名称..."
+              aria-label="新建分类名称"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void handleAddCategory();
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className={styles.btnPrimary}
+            onClick={() => void handleAddCategory()}
+            disabled={!newCategoryName.trim()}
+          >
             添加分类
           </button>
         </div>
-      </div>
+      </section>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>新建任务</h2>
-        <div className={styles.taskForm}>
-          <input
-            className={styles.input}
-            value={taskTitle}
-            onChange={(e) => setTaskTitle(e.target.value)}
-            placeholder="任务标题"
-          />
-          <textarea
-            className={styles.textarea}
-            value={taskNote}
-            onChange={(e) => setTaskNote(e.target.value)}
-            placeholder="备注（可选）"
-            rows={2}
-          />
-          <div className={styles.formRow}>
-            <div className={styles.formField}>
-              <label className={styles.formLabel}>截止日期</label>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>02 · 新建任务</h2>
+        <div className="dna-frame dna-cut-md">
+          <div className={`dna-frame-inner dna-cut-md ${styles.taskForm}`}>
+            <div className="dna-frame dna-frame-input dna-cut-xs">
               <input
-                type="date"
-                className={styles.input}
-                value={taskDeadline}
-                onChange={(e) => setTaskDeadline(e.target.value)}
+                className={`dna-frame-inner dna-cut-xs ${styles.input}`}
+                value={taskTitle}
+                onChange={(e) => setTaskTitle(e.target.value)}
+                placeholder="任务标题"
+                aria-label="任务标题"
               />
             </div>
-            <div className={styles.formField}>
-              <label className={styles.formLabel}>重要性</label>
-              <div className={styles.importanceChips}>
-                {LEVELS.map((level) => (
-                  <button
-                    key={level}
-                    className={`${styles.impChip} ${taskImportance === level ? styles.impChipActive : ""}`}
-                    style={{
-                      borderColor: importanceColorMap[level],
-                      ...(taskImportance === level
-                        ? { background: importanceColorMap[level], color: "#fff" }
-                        : { color: importanceColorMap[level] }),
-                    }}
-                    onClick={() => setTaskImportance(level)}
-                  >
-                    {importanceLabelMap[level]}
-                  </button>
-                ))}
+            <div className="dna-frame dna-frame-input dna-cut-xs">
+              <textarea
+                className={`dna-frame-inner dna-cut-xs ${styles.textarea}`}
+                value={taskNote}
+                onChange={(e) => setTaskNote(e.target.value)}
+                placeholder="备注（可选）"
+                aria-label="任务备注"
+                rows={2}
+              />
+            </div>
+            <div className={styles.formRow}>
+              <div className={styles.formField}>
+                <label htmlFor={deadlineId} className={styles.formLabel}>
+                  截止日期
+                </label>
+                <div className="dna-frame dna-frame-input dna-cut-xs">
+                  <input
+                    id={deadlineId}
+                    type="date"
+                    className={`dna-frame-inner dna-cut-xs ${styles.dateInput}`}
+                    value={taskDeadline}
+                    onChange={(e) => setTaskDeadline(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className={styles.formField}>
+                <span id={importanceLabelId} className={styles.formLabel}>
+                  重要性
+                </span>
+                <fieldset className={styles.chipGroup} aria-labelledby={importanceLabelId}>
+                  {LEVELS.map((level) => (
+                    <Chip
+                      key={level}
+                      tone={level}
+                      active={taskImportance === level}
+                      onClick={() => setTaskImportance(level)}
+                    >
+                      {importanceLabelMap[level]}
+                    </Chip>
+                  ))}
+                </fieldset>
               </div>
             </div>
-          </div>
-          <div className={styles.formField}>
-            <label className={styles.formLabel}>所属分类</label>
-            <div className={styles.categoryChips}>
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  className={`${styles.catChip} ${taskCategoryId === cat.id ? styles.catChipActive : ""}`}
-                  onClick={() => setTaskCategoryId(cat.id)}
-                >
-                  {cat.name}
-                </button>
-              ))}
-              {categories.length === 0 && <span className={styles.hint}>请先创建分类</span>}
+            <div className={styles.formField}>
+              <span id={categoryLabelId} className={styles.formLabel}>
+                所属分类
+              </span>
+              <fieldset className={styles.chipGroup} aria-labelledby={categoryLabelId}>
+                {categories.map((cat) => (
+                  <Chip
+                    key={cat.id}
+                    active={taskCategoryId === cat.id}
+                    onClick={() => setTaskCategoryId(cat.id)}
+                  >
+                    {cat.name}
+                  </Chip>
+                ))}
+                {categories.length === 0 && <span className={styles.hint}>请先创建分类</span>}
+              </fieldset>
+            </div>
+            <div className={styles.formSubmitRow}>
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                onClick={() => void handleAddTask()}
+                disabled={!taskTitle.trim() || taskCategoryId === null}
+              >
+                创建任务
+              </button>
             </div>
           </div>
-          <button
-            className={styles.btnPrimary}
-            onClick={handleAddTask}
-            disabled={!taskTitle.trim() || taskCategoryId === null}
-          >
-            创建任务
-          </button>
         </div>
-      </div>
+      </section>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>分类列表</h2>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>03 · 分类列表</h2>
         {categories.length === 0 ? (
-          <div className={styles.empty}>暂无分类，请先创建</div>
+          <div className="dna-frame dna-cut-md">
+            <div className={`dna-frame-inner dna-cut-md ${styles.empty}`}>暂无分类，请先创建。</div>
+          </div>
         ) : (
-          <div className={styles.categoryList}>
-            {categories.map((cat, index) => {
-              const taskCount = tasks.filter((t) => t.categoryId === cat.id).length;
-              const isEditing = editingCategoryId === cat.id;
+          <div className="dna-frame dna-cut-md">
+            <div className={`dna-frame-inner dna-cut-md ${styles.categoryList}`}>
+              {categories.map((cat, index) => {
+                const taskCount = taskCountByCategory.get(cat.id) ?? 0;
+                const isEditing = editingCategoryId === cat.id;
 
-              return (
-                <div key={cat.id} className={styles.categoryCard}>
-                  <div className={styles.categoryHeader}>
-                    {isEditing ? (
-                      <input
-                        className={styles.inlineInput}
-                        value={editCategoryName}
-                        onChange={(e) => setEditCategoryName(e.target.value)}
-                        onBlur={() => handleSaveRename(cat.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") handleSaveRename(cat.id);
-                          if (e.key === "Escape") setEditingCategoryId(null);
-                        }}
-                        autoFocus
-                      />
-                    ) : (
-                      <span className={styles.categoryName}>{cat.name}</span>
-                    )}
-                    <span className={styles.taskCount}>{taskCount} 个任务</span>
+                return (
+                  <div key={cat.id} className={styles.categoryCard}>
+                    <div className={styles.categoryHeader}>
+                      {isEditing ? (
+                        <input
+                          ref={editInputRef}
+                          className={styles.inlineInput}
+                          value={editCategoryName}
+                          aria-label={`重命名分类 ${cat.name}`}
+                          onChange={(e) => setEditCategoryName(e.target.value)}
+                          onBlur={() => void handleSaveRename(cat.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") void handleSaveRename(cat.id);
+                            if (e.key === "Escape") setEditingCategoryId(null);
+                          }}
+                        />
+                      ) : (
+                        <span className={styles.categoryName}>{cat.name}</span>
+                      )}
+                      <span className={styles.taskCount}>{String(taskCount).padStart(2, "0")}</span>
+                    </div>
+                    <div className={styles.categoryActions}>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => void reorderCategory(cat.id, "up")}
+                        disabled={index === 0}
+                        aria-label={`上移分类 ${cat.name}`}
+                      >
+                        <ChevronUp size={16} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => void reorderCategory(cat.id, "down")}
+                        disabled={index === categories.length - 1}
+                        aria-label={`下移分类 ${cat.name}`}
+                      >
+                        <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => handleStartRename(cat.id, cat.name)}
+                        aria-label={`重命名分类 ${cat.name}`}
+                      >
+                        <Pencil size={14} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.iconBtn} ${styles.dangerBtn}`}
+                        onClick={() => void handleDeleteCategory(cat.id, cat.name)}
+                        aria-label={`删除分类 ${cat.name}`}
+                      >
+                        <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
-                  <div className={styles.categoryActions}>
-                    <button
-                      className={styles.iconBtn}
-                      onClick={() => reorderCategory(cat.id, "up")}
-                      disabled={index === 0}
-                      title="上移"
-                    >
-                      <ChevronUp size={16} />
-                    </button>
-                    <button
-                      className={styles.iconBtn}
-                      onClick={() => reorderCategory(cat.id, "down")}
-                      disabled={index === categories.length - 1}
-                      title="下移"
-                    >
-                      <ChevronDown size={16} />
-                    </button>
-                    <button
-                      className={styles.iconBtn}
-                      onClick={() => handleStartRename(cat.id, cat.name)}
-                      title="重命名"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      className={`${styles.iconBtn} ${styles.dangerBtn}`}
-                      onClick={() => setDeleteTarget(cat.id)}
-                      title="删除"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
-      </div>
-
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        title="删除分类"
-        message="删除分类将同时删除该分类下的所有任务，确定要删除吗？"
-        confirmLabel="删除"
-        danger
-        onConfirm={handleDeleteCategory}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      </section>
     </div>
   );
 }

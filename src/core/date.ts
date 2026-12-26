@@ -5,12 +5,11 @@ export const dateFormat = "YYYY-MM-DD";
 export const todayKey = (): string => dayjs().format(dateFormat);
 
 export const getWeekKey = (inputDate: string): string => {
-  const d = dayjs(inputDate);
-  return `${d.year()}-W${d.startOf("week").format("MMDD")}`;
+  const start = dayjs(inputDate).startOf("week");
+  return `${start.year()}-W${start.format("MMDD")}`;
 };
 
-export const getMonthKey = (inputDate: string): string =>
-  dayjs(inputDate).format("YYYY-MM");
+export const getMonthKey = (inputDate: string): string => dayjs(inputDate).format("YYYY-MM");
 
 export const daysUntil = (deadline: string | null, fromDate: string): number =>
   deadline ? dayjs(deadline).startOf("day").diff(dayjs(fromDate).startOf("day"), "day") : 9999;

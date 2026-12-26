@@ -1,36 +1,177 @@
-:root {
-  --color-background: #F6F8FB;
-  --color-card: #FFFFFF;
-  --color-text: #1D2736;
-  --color-subText: #68778D;
-  --color-border: #DFE6EF;
-  --color-primary: #2E6CF6;
-  --color-success: #23A26D;
-  --color-warning: #EF8F1A;
-  --color-danger: #DB3A3A;
-  --color-muted: #8E9AAF;
-  --color-important: #DB3A3A;
-  --color-secondary: #EF8F1A;
-  --color-minor: #2E6CF6;
-  --color-optional: #8E9AAF;
-  --color-urgent: #C62828;
-  --color-soon: #EF6C00;
-  --color-normal: #2E7D32;
-  --color-relaxed: #546E7A;
-  --color-q1: #B71C1C;
-  --color-q2: #1B5E20;
-  --color-q3: #E65100;
-  --color-q4: #37474F;
-  --sidebar-width: 220px;
-  --bottom-nav-height: 58px;
+:root,
+[data-dna="moss-ember"] {
+  color-scheme: light;
+  --dna-bg: #dfe7e2;
+  --dna-surface: #fcfdfc;
+  --dna-surface-2: #b4cabc;
+  --dna-ink: #14241a;
+  --dna-muted: #52705d;
+  --dna-border: rgba(18, 22, 20, 0.31);
+  --dna-border-solid: #9aafa2;
+  --dna-accent: #bd4b1f;
+  --dna-accent-text: #bd4b1f;
+  --dna-on-accent: #faf9f7;
+  --dna-accent-2: #492f93;
+  --dna-pop-bg: #bd4b1f;
+  --dna-pop-ink: #faf9f7;
+  --dna-anchor-bg: #112719;
+  --dna-anchor-ink: #f1f4f2;
+  --dna-horizon: linear-gradient(90deg, #382768 0%, #bd4b1f 52%, #e4a558 100%);
+  --dna-success: #266146;
+  --dna-success-soft: #ddeee5;
+  --dna-warning: #9a631a;
+  --dna-warning-soft: #f5ead8;
+  --dna-danger: #a82834;
+  --dna-danger-soft: #f6e2e4;
+  --dna-on-danger: #faf9f7;
+  --tone-on: #faf9f7;
+  --dna-info: #2f5878;
+  --dna-info-soft: #e1ecf4;
+  --dna-grid-line: rgba(20, 36, 26, 0.08);
+  --dna-accent-soft: color-mix(in srgb, var(--dna-accent) 12%, transparent);
+  --dna-surface-subtle: color-mix(in srgb, var(--dna-surface-2) 32%, var(--dna-surface));
+  --dna-hairline: color-mix(in srgb, var(--dna-border-solid) 48%, transparent);
+  --dna-overlay: rgba(17, 39, 25, 0.52);
+
+  --font-display: "Instrument Serif", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --font-sans:
+    "IBM Plex Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  --font-mono:
+    "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --cut-xs: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  --cut-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  --cut-md: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  --cut-lg: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+
+  --ease-shutter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 140ms;
+  --dur-macro: 340ms;
+  --dur-still: 110ms;
+
+  --sidebar-width: 240px;
+  --bottom-nav-height: 60px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --dna-grid-col: clamp(140px, 22vw, 240px);
+  --dna-grid-row: 160px;
+
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  --color-background: var(--dna-bg);
+  --color-card: var(--dna-surface);
+  --color-surface-subtle: var(--dna-surface-subtle);
+  --color-text: var(--dna-ink);
+  --color-subText: var(--dna-muted);
+  --color-border: var(--dna-border-solid);
+  --color-primary: var(--dna-accent);
+  --color-primary-text: var(--dna-accent-text);
+  --color-primary-soft: var(--dna-accent-soft);
+  --color-success: var(--dna-success);
+  --color-success-soft: var(--dna-success-soft);
+  --color-warning: var(--dna-warning);
+  --color-warning-soft: var(--dna-warning-soft);
+  --color-danger: var(--dna-danger);
+  --color-danger-soft: var(--dna-danger-soft);
+  --color-muted: var(--dna-muted);
+  --color-on-accent: var(--dna-on-accent);
+
+  --color-important: var(--dna-danger);
+  --color-secondary: var(--dna-warning);
+  --color-minor: var(--dna-muted);
+  --color-optional: var(--dna-muted);
+  --color-urgent: var(--dna-danger);
+  --color-soon: var(--dna-warning);
+  --color-normal: var(--dna-muted);
+  --color-relaxed: var(--dna-muted);
+  --color-q1: var(--dna-danger);
+  --color-q2: var(--dna-warning);
+  --color-q3: var(--dna-muted);
+  --color-q4: var(--dna-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --dna-bg: #0f1a13;
+    --dna-surface: #1f3326;
+    --dna-surface-2: #304b3a;
+    --dna-ink: #f4f6f4;
+    --dna-muted: #aabbb0;
+    --dna-border: rgba(245, 247, 244, 0.24);
+    --dna-border-solid: #476050;
+    --dna-accent: #bd4b1f;
+    --dna-accent-text: #e97a4e;
+    --dna-on-accent: #faf9f7;
+    --dna-accent-2: #a693dd;
+    --dna-pop-bg: #f1f4f2;
+    --dna-pop-ink: #0f1f15;
+    --dna-anchor-bg: #eef2ef;
+    --dna-anchor-ink: #102317;
+    --dna-horizon: linear-gradient(90deg, #543a9c 0%, #bd4b1f 52%, #e4a558 100%);
+    --dna-success: #5ec494;
+    --dna-success-soft: #132b20;
+    --dna-warning: #e5ad55;
+    --dna-warning-soft: #2d2212;
+    --dna-danger: #eb6b76;
+    --dna-danger-soft: #331619;
+    --dna-on-danger: #0f1a13;
+    --tone-on: #0f1a13;
+    --dna-info: #7cb2db;
+    --dna-info-soft: #152533;
+    --dna-grid-line: rgba(244, 246, 244, 0.075);
+    --dna-accent-soft: color-mix(in srgb, var(--dna-accent) 22%, transparent);
+    --dna-surface-subtle: color-mix(in srgb, var(--dna-surface-2) 55%, var(--dna-surface));
+    --dna-hairline: color-mix(in srgb, var(--dna-border-solid) 60%, transparent);
+    --dna-overlay: rgba(8, 14, 10, 0.72);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --dna-bg: #0f1a13;
+  --dna-surface: #1f3326;
+  --dna-surface-2: #304b3a;
+  --dna-ink: #f4f6f4;
+  --dna-muted: #aabbb0;
+  --dna-border: rgba(245, 247, 244, 0.24);
+  --dna-border-solid: #476050;
+  --dna-accent: #bd4b1f;
+  --dna-accent-text: #e97a4e;
+  --dna-on-accent: #faf9f7;
+  --dna-accent-2: #a693dd;
+  --dna-pop-bg: #f1f4f2;
+  --dna-pop-ink: #0f1f15;
+  --dna-anchor-bg: #eef2ef;
+  --dna-anchor-ink: #102317;
+  --dna-horizon: linear-gradient(90deg, #543a9c 0%, #bd4b1f 52%, #e4a558 100%);
+  --dna-success: #5ec494;
+  --dna-success-soft: #132b20;
+  --dna-warning: #e5ad55;
+  --dna-warning-soft: #2d2212;
+  --dna-danger: #eb6b76;
+  --dna-danger-soft: #331619;
+  --dna-on-danger: #0f1a13;
+  --tone-on: #0f1a13;
+  --dna-info: #7cb2db;
+  --dna-info-soft: #152533;
+  --dna-grid-line: rgba(244, 246, 244, 0.075);
+  --dna-accent-soft: color-mix(in srgb, var(--dna-accent) 22%, transparent);
+  --dna-surface-subtle: color-mix(in srgb, var(--dna-surface-2) 55%, var(--dna-surface));
+  --dna-hairline: color-mix(in srgb, var(--dna-border-solid) 60%, transparent);
+  --dna-overlay: rgba(8, 14, 10, 0.72);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --cut-lg: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    --cut-md: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
 }
 
 *,
@@ -48,17 +189,22 @@ body,
   height: 100%;
   font-family: var(--font-sans);
   font-size: 14px;
-  color: var(--color-text);
-  background: var(--color-background);
+  line-height: 1.5;
+  color: var(--dna-ink);
+  background: var(--dna-bg);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+}
+
+::selection {
+  background-color: var(--dna-accent);
+  color: var(--dna-on-accent);
 }
 
 button {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  user-select: none;
 }
 
 input,
@@ -66,6 +212,86 @@ textarea,
 select {
   font-family: inherit;
   font-size: inherit;
+}
+
+fieldset {
+  border: none;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dna-accent);
+  outline-offset: 2px;
+}
+
+.dna-cut-xs {
+  clip-path: var(--cut-xs);
+}
+.dna-cut-sm {
+  clip-path: var(--cut-sm);
+}
+.dna-cut-md {
+  clip-path: var(--cut-md);
+}
+.dna-cut-lg {
+  clip-path: var(--cut-lg);
+}
+
+.dna-frame {
+  padding: 1px;
+  background-color: var(--dna-border-solid);
+  transition: background-color var(--dur-micro) var(--ease-shutter);
+}
+
+.dna-frame-inner {
+  background-color: var(--dna-surface);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dna-frame-input:focus-within {
+  background-color: var(--dna-accent);
+}
+
+.dna-dash {
+  width: 44px;
+  height: 4px;
+  background-color: var(--dna-accent);
+}
+
+.dna-rule-thin {
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--dna-accent);
+}
+
+[data-tone="important"],
+[data-tone="urgent"],
+[data-tone="Q1"] {
+  --tone: var(--dna-danger);
+  --tone-soft: var(--dna-danger-soft);
+}
+
+[data-tone="secondary"],
+[data-tone="soon"],
+[data-tone="Q2"] {
+  --tone: var(--dna-warning);
+  --tone-soft: var(--dna-warning-soft);
+}
+
+[data-tone="minor"],
+[data-tone="normal"],
+[data-tone="Q3"] {
+  --tone: var(--dna-ink);
+  --tone-soft: var(--dna-surface-subtle);
+}
+
+[data-tone="optional"],
+[data-tone="relaxed"],
+[data-tone="Q4"] {
+  --tone: var(--dna-muted);
+  --tone-soft: var(--dna-surface-subtle);
 }
 
 ::-webkit-scrollbar {
@@ -78,10 +304,27 @@ select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 3px;
+  background: var(--dna-border-solid);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: var(--dna-muted);
+}
+
+:root[data-theme-switching] {
+  --dur-micro: 0ms;
+  --dur-macro: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 110ms;
+    --dur-macro: 110ms;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms;
+  }
 }

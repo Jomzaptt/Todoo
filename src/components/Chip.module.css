@@ -1,0 +1,88 @@
+.chip {
+  display: inline-flex;
+  padding: 1px;
+  border: none;
+  background: var(--dna-border-solid);
+  clip-path: var(--cut-xs);
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter),
+    opacity var(--dur-micro) var(--ease-shutter);
+}
+
+.inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  background: var(--dna-surface);
+  color: var(--dna-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  clip-path: var(--cut-xs);
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    color var(--dur-micro) var(--ease-shutter);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 5px 9px;
+  }
+}
+
+.chip:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.active {
+  background: var(--dna-accent);
+}
+
+.active .inner {
+  background: var(--dna-accent);
+  color: var(--dna-on-accent);
+  font-weight: 600;
+}
+
+.toned {
+  background: color-mix(in srgb, var(--tone) 55%, var(--dna-border-solid));
+}
+
+.toned .inner {
+  color: var(--tone);
+}
+
+.toned.active {
+  background: var(--tone);
+}
+
+.toned.active .inner {
+  background: var(--tone);
+  color: var(--tone-on);
+  font-weight: 600;
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chip:hover:not(:disabled):not(.active) {
+  background: var(--dna-accent);
+}
+
+.chip:hover:not(:disabled):not(.active) .inner {
+  color: var(--dna-ink);
+}
+
+.toned:hover:not(:disabled):not(.active) {
+  background: var(--tone);
+}
+
+.toned:hover:not(:disabled):not(.active) .inner {
+  background: var(--tone-soft);
+  color: var(--tone);
+}

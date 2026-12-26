@@ -1,21 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
-import {
-  getOverdueDays,
-  getQuadrant,
-  getUrgency,
-  importanceColorMap,
-  importanceLabelMap,
-  quadrantColorMap,
-  quadrantLabelMap,
-  urgencyColorMap,
-  urgencyLabelMap,
-  type ImportanceLevel,
-  type TaskWithCategory,
-} from "../core";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getOverdueDays, getQuadrant, getUrgency, type TaskWithCategory } from "../core";
 import { useTodoStore } from "../store/useTodoStore";
-import ConfirmDialog from "./ConfirmDialog";
+import { useConfirm } from "./ConfirmDialog";
 import styles from "./TaskCard.module.css";
+import TaskCardDetails from "./TaskCardDetails";
+import TaskCardHeader from "./TaskCardHeader";
+import { showToast } from "./Toast";
 
 interface Props {
   task: TaskWithCategory;
@@ -23,20 +14,34 @@ interface Props {
   showCategory?: boolean;
 }
 
-const LEVELS: readonly ImportanceLevel[] = ["important", "secondary", "minor", "optional"];
+function runWithViewTransition(update: () => void) {
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && typeof document.startViewTransition === "function") {
+    document.startViewTransition(() => {
+      flushSync(update);
+    });
+    return;
+  }
+  update();
+}
 
 export default function TaskCard({ task, editable = true, showCategory = false }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [titleDraft, setTitleDraft] = useState(task.title);
   const [noteDraft, setNoteDraft] = useState(task.note);
   const [progressDraft, setProgressDraft] = useState(task.progress);
+
+  const lastCommittedProgressRef = useRef(task.progress);
+  const pendingProgressRef = useRef(task.progress);
+  const taskIdRef = useRef(task.id);
+  taskIdRef.current = task.id;
 
   const currentDate = useTodoStore((s) => s.currentDate);
   const saveTask = useTodoStore((s) => s.saveTask);
   const setTaskProgress = useTodoStore((s) => s.setTaskProgress);
   const toggleStrike = useTodoStore((s) => s.toggleStrike);
   const deleteTask = useTodoStore((s) => s.deleteTask);
+  const confirm = useConfirm();
 
   useEffect(() => {
     setTitleDraft(task.title);
@@ -48,13 +53,26 @@ export default function TaskCard({ task, editable = true, showCategory = false }
 
   useEffect(() => {
     setProgressDraft(task.progress);
+    lastCommittedProgressRef.current = task.progress;
+    pendingProgressRef.current = task.progress;
   }, [task.progress]);
+
+  useEffect(() => {
+    return () => {
+      const pending = pendingProgressRef.current;
+      if (pending !== lastCommittedProgressRef.current) {
+        lastCommittedProgressRef.current = pending;
+        void setTaskProgress(taskIdRef.current, pending);
+      }
+    };
+  }, [setTaskProgress]);
 
   const urgency = getUrgency(task, currentDate);
   const quadrant = getQuadrant(task, currentDate);
   const overdueDays = getOverdueDays(task.deadline, currentDate);
   const hasOverdue = overdueDays > 0 && !task.isStriked;
   const isComplete = progressDraft === 100;
+  const strikeDisabled = !isComplete && !task.isStriked;
 
   const commitTitle = useCallback(() => {
     const trimmed = titleDraft.trim();
@@ -63,217 +81,127 @@ export default function TaskCard({ task, editable = true, showCategory = false }
       return;
     }
     if (trimmed !== task.title) {
-      saveTask(task.id, { title: trimmed });
+      void saveTask(task.id, { title: trimmed });
     }
   }, [titleDraft, task.id, task.title, saveTask]);
 
   const commitNote = useCallback(() => {
     if (noteDraft !== task.note) {
-      saveTask(task.id, { note: noteDraft });
+      void saveTask(task.id, { note: noteDraft });
     }
   }, [noteDraft, task.id, task.note, saveTask]);
 
   const commitProgress = useCallback(
     (nextValue: number) => {
-      if (nextValue !== task.progress) {
-        setTaskProgress(task.id, nextValue);
-      }
+      pendingProgressRef.current = nextValue;
+      if (nextValue === lastCommittedProgressRef.current) return;
+      lastCommittedProgressRef.current = nextValue;
+      void setTaskProgress(task.id, nextValue);
     },
-    [task.id, task.progress, setTaskProgress]
+    [task.id, setTaskProgress]
   );
 
-  const handleStrike = useCallback(async () => {
-    if (progressDraft === 100 && task.progress !== 100) {
-      await setTaskProgress(task.id, 100);
+  const handleStrike = useCallback(() => {
+    if (strikeDisabled) {
+      showToast("进度满 100% 后可划掉");
+      return;
     }
-    if (progressDraft === 100) {
-      await toggleStrike(task.id, task.isStriked);
-    }
-  }, [progressDraft, task.id, task.progress, task.isStriked, setTaskProgress, toggleStrike]);
+    lastCommittedProgressRef.current = task.isStriked ? task.progress : 100;
+    pendingProgressRef.current = lastCommittedProgressRef.current;
+    runWithViewTransition(() => {
+      void toggleStrike(task.id, task.isStriked);
+    });
+  }, [strikeDisabled, task.id, task.isStriked, task.progress, toggleStrike]);
 
-  const handleDelete = useCallback(() => {
-    deleteTask(task.id);
-    setShowDeleteConfirm(false);
-  }, [task.id, deleteTask]);
+  const handleDeleteRequest = useCallback(async () => {
+    const ok = await confirm({
+      title: "删除任务",
+      message: `确定删除「${task.title}」？此操作不可恢复。`,
+      confirmLabel: "删除",
+      danger: true,
+    });
+    if (ok) void deleteTask(task.id);
+  }, [confirm, task.id, task.title, deleteTask]);
 
   const overdueClass = hasOverdue ? (overdueDays <= 3 ? styles.overdueSoon : styles.overdueCritical) : "";
 
   return (
-    <>
-      <div className={`${styles.card} ${overdueClass} ${task.isStriked ? styles.striked : ""}`}>
-        <div className={styles.header}>
-          <button
-            className={`${styles.strikeBtn} ${isComplete ? styles.ready : ""} ${task.isStriked ? styles.checked : ""}`}
-            onClick={handleStrike}
-            title={isComplete ? (task.isStriked ? "取消划掉" : "划掉任务") : "进度未满 100%"}
-          >
-            {task.isStriked ? (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            ) : (
-              <div className={styles.circle} />
-            )}
-          </button>
+    <div
+      className={`${styles.card} ${overdueClass} ${task.isStriked ? styles.striked : ""} ${expanded ? styles.expanded : ""}`}
+      style={{ viewTransitionName: `task-${task.id}` } as CSSProperties}
+    >
+      <TaskCardHeader
+        task={task}
+        editable={editable}
+        showCategory={showCategory}
+        titleDraft={titleDraft}
+        isComplete={isComplete}
+        strikeDisabled={strikeDisabled}
+        hasOverdue={hasOverdue}
+        overdueDays={overdueDays}
+        expanded={expanded}
+        onTitleChange={setTitleDraft}
+        onTitleCommit={commitTitle}
+        onStrike={handleStrike}
+        onToggleExpand={() => setExpanded((v) => !v)}
+      />
 
-          <div className={styles.titleArea}>
-            {editable && !task.isStriked ? (
-              <input
-                className={`${styles.titleInput} ${isComplete ? styles.titleReady : ""}`}
-                value={titleDraft}
-                onChange={(e) => setTitleDraft(e.target.value)}
-                onBlur={commitTitle}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-                placeholder="任务标题"
-              />
-            ) : (
-              <span
-                className={`${styles.titleText} ${isComplete ? styles.titleReady : ""} ${task.isStriked ? styles.titleStriked : ""}`}
-              >
-                {task.title}
-              </span>
-            )}
-            {showCategory && <span className={styles.categoryTag}>{task.categoryName}</span>}
+      <div className={styles.progressRow}>
+        <div className={styles.sliderWrap}>
+          <div className={styles.track} aria-hidden="true">
+            <div
+              className={`${styles.trackFill} ${isComplete ? styles.trackComplete : ""}`}
+              style={{ transform: `scaleX(${progressDraft / 100})` }}
+            />
           </div>
-
-          <div className={styles.headerRight}>
-            {hasOverdue && (
-              <span className={`${styles.overdueBadge} ${overdueDays > 3 ? styles.overdueBadgeCritical : ""}`}>
-                逾期 {overdueDays} 天
-              </span>
-            )}
-            <button
-              className={styles.expandBtn}
-              onClick={() => setExpanded((v) => !v)}
-              title={expanded ? "收起" : "展开"}
-            >
-              {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-            </button>
-          </div>
-        </div>
-
-        <div className={styles.progressRow}>
           <input
             type="range"
-            className={styles.slider}
+            className={`${styles.slider} ${isComplete ? styles.sliderComplete : ""}`}
             min="0"
             max="100"
             value={progressDraft}
-            onChange={(e) => setProgressDraft(Number(e.target.value))}
+            aria-label="任务进度"
+            onChange={(e) => {
+              const next = Number(e.target.value);
+              pendingProgressRef.current = next;
+              setProgressDraft(next);
+            }}
+            onPointerDown={(e) => {
+              // Capture mouse/pen outside track without disrupting native Android touch pan-y scrolling.
+              if (e.pointerType !== "touch") {
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {}
+              }
+            }}
             onPointerUp={(e) => commitProgress(Number(e.currentTarget.value))}
-            onTouchEnd={(e) => commitProgress(Number(e.currentTarget.value))}
+            onPointerCancel={(e) => commitProgress(Number(e.currentTarget.value))}
             onKeyUp={(e) => commitProgress(Number(e.currentTarget.value))}
+            onBlur={(e) => commitProgress(Number(e.currentTarget.value))}
             disabled={task.isStriked}
           />
-          <span className={`${styles.progressText} ${isComplete ? styles.progressReady : ""}`}>{progressDraft}%</span>
         </div>
-
-        {expanded && (
-          <div className={styles.details}>
-            <div className={styles.field}>
-              <label className={styles.label}>备注</label>
-              <textarea
-                className={styles.textarea}
-                value={noteDraft}
-                onChange={(e) => setNoteDraft(e.target.value)}
-                onBlur={commitNote}
-                placeholder="添加备注..."
-                rows={2}
-                disabled={task.isStriked || !editable}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label}>截止日期</label>
-              {editable && !task.isStriked ? (
-                <div className={styles.deadlineRow}>
-                  <input
-                    type="date"
-                    className={styles.dateInput}
-                    value={task.deadline ?? ""}
-                    onChange={(e) => saveTask(task.id, { deadline: e.target.value || null })}
-                  />
-                  {task.deadline && (
-                    <button
-                      type="button"
-                      className={styles.clearBtn}
-                      onClick={() => saveTask(task.id, { deadline: null })}
-                    >
-                      清除
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <span className={styles.value}>{task.deadline ?? "未设置"}</span>
-              )}
-            </div>
-
-            <div className={styles.badges}>
-              <span className={styles.badge} style={{ background: importanceColorMap[task.importanceLevel], color: "#fff" }}>
-                {importanceLabelMap[task.importanceLevel]}
-              </span>
-              <span className={styles.badge} style={{ background: urgencyColorMap[urgency], color: "#fff" }}>
-                {urgencyLabelMap[urgency]}
-              </span>
-              <span className={styles.badge} style={{ background: quadrantColorMap[quadrant], color: "#fff" }}>
-                {quadrantLabelMap[quadrant]}
-              </span>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label}>重要性</label>
-              <div className={styles.chipRow}>
-                {LEVELS.map((level) => (
-                  <button
-                    key={level}
-                    className={`${styles.chip} ${task.importanceLevel === level ? styles.chipActive : ""}`}
-                    style={{
-                      borderColor: importanceColorMap[level],
-                      ...(task.importanceLevel === level
-                        ? { background: importanceColorMap[level], color: "#fff" }
-                        : { color: importanceColorMap[level] }),
-                    }}
-                    onClick={() => saveTask(task.id, { importanceLevel: level })}
-                    disabled={task.isStriked || !editable}
-                  >
-                    {importanceLabelMap[level]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {editable && (
-              <div className={styles.dangerZone}>
-                <button className={styles.deleteBtn} onClick={() => setShowDeleteConfirm(true)}>
-                  <Trash2 size={14} />
-                  删除任务
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <span className={`${styles.progressText} ${isComplete ? styles.progressReady : ""}`}>
+          {progressDraft}%
+        </span>
       </div>
 
-      <ConfirmDialog
-        open={showDeleteConfirm}
-        title="删除任务"
-        message={`确定要删除「${task.title}」吗？此操作不可恢复。`}
-        confirmLabel="删除"
-        danger
-        onConfirm={handleDelete}
-        onCancel={() => setShowDeleteConfirm(false)}
-      />
-    </>
+      <div className={`${styles.detailsWrap} ${expanded ? styles.detailsOpen : ""}`} inert={!expanded}>
+        <div className={styles.detailsInner}>
+          <TaskCardDetails
+            task={task}
+            editable={editable}
+            noteDraft={noteDraft}
+            urgency={urgency}
+            quadrant={quadrant}
+            onNoteChange={setNoteDraft}
+            onNoteCommit={commitNote}
+            onDeadlineChange={(deadline) => void saveTask(task.id, { deadline })}
+            onImportanceChange={(importanceLevel) => void saveTask(task.id, { importanceLevel })}
+            onDeleteRequest={() => void handleDeleteRequest()}
+          />
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,23 +1,117 @@
 .app {
+  position: relative;
   display: flex;
   height: 100%;
   overflow: hidden;
+  padding-top: 2px;
+  background: var(--dna-bg);
+}
+
+.horizon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--dna-horizon);
+  z-index: var(--z-sticky);
+  pointer-events: none;
 }
 
 .content {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
-  padding: 28px 32px;
-  background: var(--color-background);
+  background: var(--dna-bg);
 }
 
-.loading {
+.canvas {
+  position: relative;
+  min-height: 100%;
+  padding: 40px clamp(24px, 5vw, 56px) 64px;
+}
+
+.gridLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-size: var(--dna-grid-col) var(--dna-grid-row);
+  background-position: center top;
+  background-image:
+    linear-gradient(to right, var(--dna-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dna-grid-line) 1px, transparent 1px);
+}
+
+.spine {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.stage {
+  animation: screenIn 200ms var(--ease-fluid);
+}
+
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobileBar {
+  display: none;
+}
+
+.errorBox {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  color: var(--color-subText);
-  font-size: 15px;
+  gap: 12px;
+  padding: 96px 16px;
+  text-align: center;
+}
+
+.errorTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dna-danger);
+}
+
+.errorDetail {
+  max-width: 420px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--dna-muted);
+  word-break: break-word;
+}
+
+.retryBtn {
+  padding: 8px 20px;
+  border: none;
+  clip-path: var(--cut-xs);
+  background: var(--dna-accent);
+  color: var(--dna-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    opacity var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
+}
+
+.retryBtn:hover {
+  opacity: 0.9;
+}
+
+.retryBtn:active {
+  transform: scale(0.98);
 }
 
 @media (max-width: 768px) {
@@ -25,7 +119,68 @@
     flex-direction: column;
   }
 
-  .content {
-    padding: calc(16px + var(--safe-top)) 16px calc(var(--bottom-nav-height) + var(--safe-bottom) + 20px);
+  .canvas {
+    padding: calc(12px + var(--safe-top)) 16px calc(var(--bottom-nav-height) + var(--safe-bottom) + 28px);
+  }
+
+  .mobileBar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--dna-hairline);
+  }
+
+  .mobileBrand {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--dna-ink);
+  }
+
+  .mobileThemeBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--dna-muted);
+    clip-path: var(--cut-xs);
+    transition:
+      background-color var(--dur-micro) var(--ease-shutter),
+      color var(--dur-micro) var(--ease-shutter),
+      transform var(--dur-micro) var(--ease-shutter);
+  }
+
+  .mobileThemeBtn:active {
+    background: var(--dna-accent-soft);
+    color: var(--dna-accent-text);
+    transform: scale(0.95);
+  }
+
+  :global(html[data-keyboard-open="true"]) .canvas {
+    padding-bottom: calc(var(--safe-bottom) + 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    animation-name: screenFade;
+    animation-duration: var(--dur-still);
+  }
+}
+
+@keyframes screenFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

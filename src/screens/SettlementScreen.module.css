@@ -1,14 +1,30 @@
 .container {
-  max-width: 800px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--dna-muted);
 }
 
 .heading {
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 700;
-  margin-bottom: 20px;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--dna-ink);
 }
 
-/* Settlement cards */
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -17,6 +33,10 @@
 }
 
 @media (max-width: 640px) {
+  .heading {
+    font-size: 26px;
+  }
+
   .cards {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -25,152 +45,160 @@
 }
 
 .card {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 18px;
-  box-shadow: var(--shadow-sm);
 }
 
 .cardHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
+  align-items: baseline;
+  margin-bottom: 12px;
 }
 
 .cardLabel {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-subText);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--dna-muted);
 }
 
 .cardRate {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--dna-accent-text);
+}
+
+.rateFull {
+  color: var(--dna-success);
 }
 
 .progressBar {
-  height: 6px;
-  background: var(--color-border);
-  border-radius: 3px;
+  height: 4px;
+  background: var(--dna-hairline);
   overflow: hidden;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .progressFill {
+  width: 100%;
   height: 100%;
-  background: var(--color-primary);
-  border-radius: 3px;
-  transition: width 0.3s ease;
+  background: var(--dna-accent);
+  transform-origin: left center;
+  transition: transform var(--dur-macro) var(--ease-fluid);
+}
+
+.fillFull {
+  background: var(--dna-success);
 }
 
 .cardStats {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
-  color: var(--color-subText);
+  color: var(--dna-muted);
   margin-bottom: 6px;
 }
 
 .achievement {
-  font-size: 12px;
-  color: var(--color-muted);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--dna-muted);
+  line-height: 1.45;
 }
 
-/* History */
 .historySection {
   margin-top: 8px;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .sectionTitle {
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 12px;
+  color: var(--dna-ink);
 }
 
 .historyTabs {
   display: flex;
-  gap: 4px;
-  margin-bottom: 14px;
-}
-
-.historyTab {
-  padding: 5px 16px;
-  border: 1.5px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-card);
-  font-size: 12px;
-  color: var(--color-subText);
-  font-weight: 500;
-  transition: all 0.15s;
-}
-
-.historyTab:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.historyTabActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+  gap: 6px;
 }
 
 .empty {
   text-align: center;
-  padding: 40px 20px;
-  color: var(--color-subText);
-  font-size: 14px;
+  padding: 44px 20px;
+  font-family: var(--font-display);
+  color: var(--dna-muted);
+  font-size: 15px;
 }
 
 .historyList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  overflow: hidden;
 }
 
 .historyItem {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  background: var(--color-card);
-  border-radius: var(--radius-sm);
+  gap: 14px;
+  padding: 11px 16px;
+  background: var(--dna-surface);
   font-size: 13px;
 }
 
+.historyItem + .historyItem {
+  border-top: 1px solid var(--dna-hairline);
+}
+
 .historyKey {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 500;
-  width: 90px;
+  width: 96px;
   flex-shrink: 0;
-  color: var(--color-text);
+  color: var(--dna-ink);
 }
 
 .historyBar {
   flex: 1;
-  height: 5px;
-  background: var(--color-border);
-  border-radius: 3px;
+  height: 4px;
+  background: var(--dna-hairline);
   overflow: hidden;
 }
 
 .historyFill {
+  width: 100%;
   height: 100%;
-  background: var(--color-success);
-  border-radius: 3px;
+  background: var(--dna-success);
+  transform-origin: left center;
+  transition: transform var(--dur-macro) var(--ease-fluid);
 }
 
 .historyRate {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   width: 44px;
   text-align: right;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--dna-ink);
 }
 
 .historyCount {
-  width: 40px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  width: 42px;
   text-align: right;
   font-size: 12px;
-  color: var(--color-subText);
+  color: var(--dna-muted);
 }

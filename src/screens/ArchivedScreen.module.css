@@ -1,69 +1,67 @@
 .container {
-  max-width: 800px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--dna-muted);
 }
 
 .heading {
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 700;
-  margin-bottom: 4px;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--dna-ink);
 }
 
 .subtitle {
-  font-size: 13px;
-  color: var(--color-subText);
-  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--dna-muted);
+  margin-top: 2px;
 }
 
 .chips {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.chip {
-  padding: 5px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-card);
-  font-size: 12px;
-  color: var(--color-subText);
-  font-weight: 500;
-  transition: all 0.15s;
-}
-
-.chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.chipActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+  margin-bottom: 22px;
 }
 
 .empty {
   text-align: center;
-  padding: 60px 20px;
-  color: var(--color-subText);
-  font-size: 14px;
+  padding: 56px 20px;
+  font-family: var(--font-display);
+  color: var(--dna-muted);
+  font-size: 15px;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  overflow: hidden;
 }
 
 .card {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 14px 18px;
-  background: var(--color-card);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  background: var(--dna-surface);
+}
+
+.card + .card {
+  border-top: 1px solid var(--dna-hairline);
 }
 
 .cardContent {
@@ -75,61 +73,106 @@
   font-size: 14px;
   font-weight: 500;
   text-decoration: line-through;
-  color: var(--color-muted);
+  color: var(--dna-muted);
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  font-size: 12px;
-  color: var(--color-subText);
-  margin-top: 4px;
+  align-items: center;
+  gap: 8px 12px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--dna-muted);
+  margin-top: 5px;
 }
 
 .category {
-  background: var(--color-background);
-  padding: 0 8px;
-  border-radius: 10px;
+  background: var(--dna-surface-subtle);
+  padding: 1px 8px;
+  clip-path: var(--cut-xs);
 }
 
 .actions {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
-  margin-left: 16px;
 }
 
 .restoreBtn,
 .deleteBtn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  font-size: 12px;
-  font-weight: 500;
-  transition: background 0.15s;
+  display: inline-flex;
+  padding: 1px;
+  border: none;
+  clip-path: var(--cut-xs);
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
 }
 
 .restoreBtn {
-  background: var(--color-card);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.restoreBtn:hover {
-  background: #EBF0FF;
+  background: var(--dna-accent);
 }
 
 .deleteBtn {
-  background: var(--color-card);
-  color: var(--color-subText);
+  background: var(--dna-border-solid);
+}
+
+.restoreInner,
+.deleteInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  clip-path: var(--cut-xs);
+  background: var(--dna-surface);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    color var(--dur-micro) var(--ease-shutter);
+}
+
+.restoreInner {
+  color: var(--dna-accent-text);
+}
+
+.restoreBtn:hover .restoreInner {
+  background: var(--dna-accent-soft);
+}
+
+.deleteInner {
+  color: var(--dna-muted);
 }
 
 .deleteBtn:hover {
-  background: #FFEBEE;
-  color: var(--color-danger);
-  border-color: var(--color-danger);
+  background: var(--dna-danger);
+}
+
+.deleteBtn:hover .deleteInner {
+  background: var(--dna-danger-soft);
+  color: var(--dna-danger);
+}
+
+.restoreBtn:active,
+.deleteBtn:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 768px) {
+  .heading {
+    font-size: 26px;
+  }
+
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
 }

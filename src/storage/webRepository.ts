@@ -1,16 +1,16 @@
 import {
+  type Category,
   formatDateLocal,
   getMonthDateRange,
   getMonthKey,
   getWeekDateRange,
   getWeekKey,
-  todayKey,
-  type Category,
   type PeriodType,
   type SettlementSnapshot,
   type Task,
   type TaskWithCategory,
   type TodoRepository,
+  todayKey,
 } from "../core";
 
 const STORAGE_KEY = "todoo-web-db";
@@ -74,11 +74,7 @@ const syncDaily = (state: WebState, date: string): void => {
 
 const upsertSnapshot = (state: WebState, periodType: PeriodType, periodKey: string, date: string): void => {
   const range =
-    periodType === "week"
-      ? getWeekDateRange(date)
-      : periodType === "month"
-        ? getMonthDateRange(date)
-        : null;
+    periodType === "week" ? getWeekDateRange(date) : periodType === "month" ? getMonthDateRange(date) : null;
   const rows = range
     ? state.taskDailyState.filter((r) => r.date >= range.start && r.date <= range.end)
     : state.taskDailyState.filter((r) => r.date === date);
@@ -125,7 +121,13 @@ export const createWebRepository = (): TodoRepository => ({
     const s = load();
     const now = new Date().toISOString();
     const maxOrder = s.categories.reduce((m, c) => Math.max(m, c.sortOrder), 0);
-    s.categories.push({ id: s.nextCategoryId++, name, sortOrder: maxOrder + 1, createdAt: now, updatedAt: now });
+    s.categories.push({
+      id: s.nextCategoryId++,
+      name,
+      sortOrder: maxOrder + 1,
+      createdAt: now,
+      updatedAt: now,
+    });
     save(s);
   },
   updateCategory: async (categoryId, name) => {
@@ -198,7 +200,7 @@ export const createWebRepository = (): TodoRepository => ({
     if (t) {
       Object.assign(t, {
         isStriked: true,
-        isArchived: true,
+        isArchived: false,
         progress: 100,
         strikedDate: date,
         updatedAt: new Date().toISOString(),
@@ -264,16 +266,14 @@ export const createWebRepository = (): TodoRepository => ({
     const d = new Date(`${currentDate}T00:00:00`);
     d.setDate(d.getDate() - 7);
     const cutoff = formatDateLocal(d);
+    const weekStart = getWeekDateRange(currentDate).start;
+    const monthStart = getMonthDateRange(currentDate).start;
+    const stateCutoff = weekStart < monthStart ? weekStart : monthStart;
     for (const t of s.tasks) {
       if (t.isStriked && t.strikedDate && t.strikedDate !== currentDate) t.isArchived = true;
     }
-    const expired = new Set(
-      s.tasks.filter((t) => t.isArchived && t.strikedDate && t.strikedDate < cutoff).map((t) => t.id)
-    );
-    if (expired.size > 0) {
-      s.tasks = s.tasks.filter((t) => !expired.has(t.id));
-      s.taskDailyState = s.taskDailyState.filter((r) => !expired.has(r.taskId));
-    }
+    s.tasks = s.tasks.filter((t) => !(t.isArchived && t.strikedDate && t.strikedDate < cutoff));
+    s.taskDailyState = s.taskDailyState.filter((r) => r.date >= stateCutoff);
     syncDaily(s, currentDate);
     save(s);
   },
@@ -286,7 +286,9 @@ export const createWebRepository = (): TodoRepository => ({
     save(s);
   },
   getSettlement: async (periodType, periodKey) => {
-    const found = load().settlementSnapshots.find((s) => s.periodType === periodType && s.periodKey === periodKey);
+    const found = load().settlementSnapshots.find(
+      (s) => s.periodType === periodType && s.periodKey === periodKey
+    );
     return found
       ? { total: found.total, completed: found.completed, completionRate: found.completionRate }
       : { total: 0, completed: 0, completionRate: 0 };

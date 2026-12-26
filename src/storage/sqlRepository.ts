@@ -1,17 +1,15 @@
 import {
+  type Category,
   formatDateLocal,
   getMonthDateRange,
   getMonthKey,
   getWeekDateRange,
   getWeekKey,
-  todayKey,
-  type Category,
   type ImportanceLevel,
   type PeriodType,
-  type SettlementData,
-  type SettlementSnapshot,
   type TaskWithCategory,
   type TodoRepository,
+  todayKey,
 } from "../core";
 import type { SqlDriver, SqlValue } from "./driver";
 
@@ -101,6 +99,12 @@ const mapTaskWithCategory = (row: Record<string, unknown>): TaskWithCategory => 
   categoryName: String(row.categoryName ?? "未分类"),
 });
 
+const stateRetentionCutoff = (date: string): string => {
+  const weekStart = getWeekDateRange(date).start;
+  const monthStart = getMonthDateRange(date).start;
+  return weekStart < monthStart ? weekStart : monthStart;
+};
+
 const rolloverCutoff = (date: string): string => {
   const d = new Date(`${date}T00:00:00`);
   d.setDate(d.getDate() - 7);
@@ -108,6 +112,13 @@ const rolloverCutoff = (date: string): string => {
 };
 
 export const createSqlRepository = (driver: SqlDriver): TodoRepository => {
+  let writeChain: Promise<unknown> = Promise.resolve();
+  const enqueueWrite = <T>(fn: () => Promise<T>): Promise<T> => {
+    const next = writeChain.then(fn, fn);
+    writeChain = next.catch(() => {});
+    return next;
+  };
+
   const queryOne = async <T>(sql: string, params?: SqlValue[]): Promise<T | undefined> =>
     (await driver.query<T>(sql, params))[0];
 
@@ -155,138 +166,164 @@ export const createSqlRepository = (driver: SqlDriver): TodoRepository => {
     },
 
     setMeta: (key, value) =>
-      driver.run("INSERT OR REPLACE INTO app_meta(key, value) VALUES(?, ?)", [key, value]),
+      enqueueWrite(() =>
+        driver.run("INSERT OR REPLACE INTO app_meta(key, value) VALUES(?, ?)", [key, value])
+      ),
 
     getCategories: async () =>
       (await driver.query("SELECT * FROM categories ORDER BY sortOrder, id")).map(mapCategory),
 
-    createCategory: async (name) => {
-      const now = new Date().toISOString();
-      const row = await queryOne<{ nextOrder: number }>(
-        "SELECT COALESCE(MAX(sortOrder), 0) + 1 as nextOrder FROM categories"
-      );
-      await driver.run(
-        "INSERT INTO categories(name, sortOrder, createdAt, updatedAt) VALUES(?, ?, ?, ?)",
-        [name, Number(row?.nextOrder ?? 1), now, now]
-      );
-    },
+    createCategory: (name) =>
+      enqueueWrite(async () => {
+        const now = new Date().toISOString();
+        const row = await queryOne<{ nextOrder: number }>(
+          "SELECT COALESCE(MAX(sortOrder), 0) + 1 as nextOrder FROM categories"
+        );
+        await driver.run("INSERT INTO categories(name, sortOrder, createdAt, updatedAt) VALUES(?, ?, ?, ?)", [
+          name,
+          Number(row?.nextOrder ?? 1),
+          now,
+          now,
+        ]);
+      }),
 
     updateCategory: (categoryId, name) =>
-      driver.run("UPDATE categories SET name = ?, updatedAt = ? WHERE id = ?", [
-        name,
-        new Date().toISOString(),
-        categoryId,
-      ]),
-
-    deleteCategory: async (categoryId) => {
-      await driver.run(
-        "DELETE FROM task_daily_state WHERE taskId IN (SELECT id FROM tasks WHERE categoryId = ?)",
-        [categoryId]
-      );
-      await driver.run("DELETE FROM tasks WHERE categoryId = ?", [categoryId]);
-      await driver.run("DELETE FROM categories WHERE id = ?", [categoryId]);
-    },
-
-    moveCategory: async (categoryId, direction) => {
-      const categories = (await driver.query("SELECT * FROM categories ORDER BY sortOrder, id")).map(mapCategory);
-      const idx = categories.findIndex((c) => c.id === categoryId);
-      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-      if (idx === -1 || targetIdx < 0 || targetIdx >= categories.length) return;
-      const current = categories[idx];
-      const target = categories[targetIdx];
-      const now = new Date().toISOString();
-      await driver.run("UPDATE categories SET sortOrder = ?, updatedAt = ? WHERE id = ?", [
-        target.sortOrder,
-        now,
-        current.id,
-      ]);
-      await driver.run("UPDATE categories SET sortOrder = ?, updatedAt = ? WHERE id = ?", [
-        current.sortOrder,
-        now,
-        target.id,
-      ]);
-    },
-
-    createTask: (params) => {
-      const now = new Date().toISOString();
-      return driver.run(
-        `INSERT INTO tasks(categoryId, title, note, deadline, importanceLevel, progress, isStriked, isArchived, createdAt, updatedAt, lastActiveDate)
-         VALUES(?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?)`,
-        [
-          params.categoryId,
-          params.title,
-          params.note ?? "",
-          params.deadline ?? null,
-          params.importanceLevel ?? "secondary",
-          now,
-          now,
-          todayKey(),
-        ]
-      );
-    },
-
-    updateTask: async (taskId, patch) => {
-      const existing = await queryOne<Record<string, unknown>>("SELECT * FROM tasks WHERE id = ?", [taskId]);
-      if (!existing) return;
-      const nextProgress =
-        patch.progress !== undefined
-          ? Math.max(0, Math.min(100, Math.round(patch.progress)))
-          : Number(existing.progress);
-      const wasStriked = Boolean(Number(existing.isStriked));
-      const shouldUnstrike = patch.progress !== undefined && nextProgress < 100 && wasStriked;
-      const deadline =
-        patch.deadline !== undefined
-          ? patch.deadline
-          : existing.deadline != null
-            ? String(existing.deadline)
-            : null;
-      const strikedDate = shouldUnstrike
-        ? null
-        : existing.strikedDate != null
-          ? String(existing.strikedDate)
-          : null;
-
-      await driver.run(
-        `UPDATE tasks
-         SET title = ?, note = ?, deadline = ?, importanceLevel = ?, progress = ?, isStriked = ?, strikedDate = ?, updatedAt = ?, lastActiveDate = ?
-         WHERE id = ?`,
-        [
-          patch.title ?? String(existing.title),
-          patch.note ?? String(existing.note ?? ""),
-          deadline,
-          patch.importanceLevel ?? String(existing.importanceLevel),
-          nextProgress,
-          shouldUnstrike ? 0 : wasStriked ? 1 : 0,
-          strikedDate,
+      enqueueWrite(() =>
+        driver.run("UPDATE categories SET name = ?, updatedAt = ? WHERE id = ?", [
+          name,
           new Date().toISOString(),
-          todayKey(),
+          categoryId,
+        ])
+      ),
+
+    deleteCategory: (categoryId) =>
+      enqueueWrite(() =>
+        driver.batch([
+          [
+            "DELETE FROM task_daily_state WHERE taskId IN (SELECT id FROM tasks WHERE categoryId = ?)",
+            [categoryId],
+          ],
+          ["DELETE FROM tasks WHERE categoryId = ?", [categoryId]],
+          ["DELETE FROM categories WHERE id = ?", [categoryId]],
+        ])
+      ),
+
+    moveCategory: (categoryId, direction) =>
+      enqueueWrite(async () => {
+        const categories = (await driver.query("SELECT * FROM categories ORDER BY sortOrder, id")).map(
+          mapCategory
+        );
+        const idx = categories.findIndex((c) => c.id === categoryId);
+        const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+        if (idx === -1 || targetIdx < 0 || targetIdx >= categories.length) return;
+        const current = categories[idx];
+        const target = categories[targetIdx];
+        const now = new Date().toISOString();
+        await driver.batch([
+          [
+            "UPDATE categories SET sortOrder = ?, updatedAt = ? WHERE id = ?",
+            [target.sortOrder, now, current.id],
+          ],
+          [
+            "UPDATE categories SET sortOrder = ?, updatedAt = ? WHERE id = ?",
+            [current.sortOrder, now, target.id],
+          ],
+        ]);
+      }),
+
+    createTask: (params) =>
+      enqueueWrite(() => {
+        const now = new Date().toISOString();
+        return driver.run(
+          `INSERT INTO tasks(categoryId, title, note, deadline, importanceLevel, progress, isStriked, isArchived, createdAt, updatedAt, lastActiveDate)
+           VALUES(?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?)`,
+          [
+            params.categoryId,
+            params.title,
+            params.note ?? "",
+            params.deadline ?? null,
+            params.importanceLevel ?? "secondary",
+            now,
+            now,
+            todayKey(),
+          ]
+        );
+      }),
+
+    updateTask: (taskId, patch) =>
+      enqueueWrite(async () => {
+        const existing = await queryOne<Record<string, unknown>>("SELECT * FROM tasks WHERE id = ?", [
           taskId,
-        ]
-      );
-    },
+        ]);
+        if (!existing) return;
+        const nextProgress =
+          patch.progress !== undefined
+            ? Math.max(0, Math.min(100, Math.round(patch.progress)))
+            : Number(existing.progress);
+        const wasStriked = Boolean(Number(existing.isStriked));
+        const shouldUnstrike = patch.progress !== undefined && nextProgress < 100 && wasStriked;
+        const deadline =
+          patch.deadline !== undefined
+            ? patch.deadline
+            : existing.deadline != null
+              ? String(existing.deadline)
+              : null;
+        const strikedDate = shouldUnstrike
+          ? null
+          : existing.strikedDate != null
+            ? String(existing.strikedDate)
+            : null;
+
+        await driver.run(
+          `UPDATE tasks
+           SET title = ?, note = ?, deadline = ?, importanceLevel = ?, progress = ?, isStriked = ?, strikedDate = ?, updatedAt = ?, lastActiveDate = ?
+           WHERE id = ?`,
+          [
+            patch.title ?? String(existing.title),
+            patch.note ?? String(existing.note ?? ""),
+            deadline,
+            patch.importanceLevel ?? String(existing.importanceLevel),
+            nextProgress,
+            shouldUnstrike ? 0 : wasStriked ? 1 : 0,
+            strikedDate,
+            new Date().toISOString(),
+            todayKey(),
+            taskId,
+          ]
+        );
+      }),
 
     strikeTask: (taskId, date) =>
-      driver.run(
-        "UPDATE tasks SET isStriked = 1, isArchived = 1, progress = 100, strikedDate = ?, updatedAt = ? WHERE id = ?",
-        [date, new Date().toISOString(), taskId]
+      enqueueWrite(() =>
+        driver.run(
+          "UPDATE tasks SET isStriked = 1, isArchived = 0, progress = 100, strikedDate = ?, updatedAt = ? WHERE id = ?",
+          [date, new Date().toISOString(), taskId]
+        )
       ),
 
     unstrikeTask: (taskId) =>
-      driver.run("UPDATE tasks SET isStriked = 0, strikedDate = NULL, updatedAt = ? WHERE id = ?", [
-        new Date().toISOString(),
-        taskId,
-      ]),
-
-    unarchiveTask: (taskId) =>
-      driver.run(
-        "UPDATE tasks SET isArchived = 0, isStriked = 0, strikedDate = NULL, updatedAt = ?, lastActiveDate = ? WHERE id = ?",
-        [new Date().toISOString(), todayKey(), taskId]
+      enqueueWrite(() =>
+        driver.run("UPDATE tasks SET isStriked = 0, strikedDate = NULL, updatedAt = ? WHERE id = ?", [
+          new Date().toISOString(),
+          taskId,
+        ])
       ),
 
-    deleteTask: async (taskId) => {
-      await driver.run("DELETE FROM task_daily_state WHERE taskId = ?", [taskId]);
-      await driver.run("DELETE FROM tasks WHERE id = ?", [taskId]);
-    },
+    unarchiveTask: (taskId) =>
+      enqueueWrite(() =>
+        driver.run(
+          "UPDATE tasks SET isArchived = 0, isStriked = 0, strikedDate = NULL, updatedAt = ?, lastActiveDate = ? WHERE id = ?",
+          [new Date().toISOString(), todayKey(), taskId]
+        )
+      ),
+
+    deleteTask: (taskId) =>
+      enqueueWrite(() =>
+        driver.batch([
+          ["DELETE FROM task_daily_state WHERE taskId = ?", [taskId]],
+          ["DELETE FROM tasks WHERE id = ?", [taskId]],
+        ])
+      ),
 
     getActiveTasks: async () =>
       (
@@ -320,26 +357,26 @@ export const createSqlRepository = (driver: SqlDriver): TodoRepository => {
         )
       ).map(mapTaskWithCategory),
 
-    runDailyRollover: async (currentDate) => {
-      const cutoff = rolloverCutoff(currentDate);
-      await driver.run(
-        "UPDATE tasks SET isArchived = 1 WHERE isStriked = 1 AND strikedDate IS NOT NULL AND strikedDate <> ?",
-        [currentDate]
-      );
-      await driver.run(
-        "DELETE FROM task_daily_state WHERE taskId IN (SELECT id FROM tasks WHERE isArchived = 1 AND strikedDate < ?)",
-        [cutoff]
-      );
-      await driver.run("DELETE FROM tasks WHERE isArchived = 1 AND strikedDate < ?", [cutoff]);
-      await driver.run(SYNC_DAILY_STATE_SQL, [currentDate, currentDate, currentDate]);
-    },
+    runDailyRollover: (currentDate) =>
+      enqueueWrite(() =>
+        driver.batch([
+          [
+            "UPDATE tasks SET isArchived = 1 WHERE isStriked = 1 AND strikedDate IS NOT NULL AND strikedDate <> ?",
+            [currentDate],
+          ],
+          ["DELETE FROM tasks WHERE isArchived = 1 AND strikedDate < ?", [rolloverCutoff(currentDate)]],
+          ["DELETE FROM task_daily_state WHERE date < ?", [stateRetentionCutoff(currentDate)]],
+          [SYNC_DAILY_STATE_SQL, [currentDate, currentDate, currentDate]],
+        ])
+      ),
 
-    updateSettlementSnapshots: async (date) => {
-      await driver.run(SYNC_DAILY_STATE_SQL, [date, date, date]);
-      await upsertSnapshot("day", date, date);
-      await upsertSnapshot("week", getWeekKey(date), date);
-      await upsertSnapshot("month", getMonthKey(date), date);
-    },
+    updateSettlementSnapshots: (date) =>
+      enqueueWrite(async () => {
+        await driver.run(SYNC_DAILY_STATE_SQL, [date, date, date]);
+        await upsertSnapshot("day", date, date);
+        await upsertSnapshot("week", getWeekKey(date), date);
+        await upsertSnapshot("month", getMonthKey(date), date);
+      }),
 
     getSettlement: async (periodType, periodKey) => {
       const row = await queryOne<Record<string, unknown>>(

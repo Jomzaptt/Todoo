@@ -2,10 +2,18 @@ use std::fs;
 use std::sync::Mutex;
 use rusqlite::types::{Value as SqlValue, ValueRef};
 use rusqlite::{params_from_iter, Connection};
+use serde::Deserialize;
 use serde_json::{Map, Number, Value as JsonValue};
 use tauri::{Manager, State};
 
 struct DbState(Mutex<Connection>);
+
+#[derive(Deserialize)]
+struct SqlBatchItem {
+    sql: String,
+    #[serde(default)]
+    params: Vec<JsonValue>,
+}
 
 fn json_to_sql(v: JsonValue) -> SqlValue {
     match v {
@@ -47,6 +55,18 @@ fn db_run(state: State<'_, DbState>, sql: String, params: Vec<JsonValue>) -> Res
 }
 
 #[tauri::command]
+fn db_batch(state: State<'_, DbState>, statements: Vec<SqlBatchItem>) -> Result<(), String> {
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    for item in statements {
+        let bound = item.params.into_iter().map(json_to_sql);
+        tx.execute(&item.sql, params_from_iter(bound))
+            .map_err(|e| e.to_string())?;
+    }
+    tx.commit().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn db_query(
     state: State<'_, DbState>,
     sql: String,
@@ -82,7 +102,7 @@ pub fn run() {
             app.manage(DbState(Mutex::new(conn)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![db_exec, db_run, db_query])
+        .invoke_handler(tauri::generate_handler![db_exec, db_run, db_batch, db_query])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

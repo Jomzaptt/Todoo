@@ -1,12 +1,15 @@
 {
   "name": "todoo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Todoo - Cross-platform task management app (Web + Tauri Rust + Capacitor Android)",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "biome check",
+    "format": "biome check --write",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -27,12 +30,14 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@capacitor/cli": "^9.2.1",
     "@tauri-apps/cli": "^2.13.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.9.2",
-    "vite": "^6.0.3"
+    "vite": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

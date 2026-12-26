@@ -1,63 +1,132 @@
 .sidebar {
   width: var(--sidebar-width);
   height: 100%;
-  background: var(--color-card);
-  border-right: 1px solid var(--color-border);
+  background: var(--dna-surface);
+  border-right: 1px solid var(--dna-border-solid);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   user-select: none;
+  z-index: var(--z-sticky);
 }
 
 .brand {
-  padding: 24px 20px 20px;
-  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 20px 22px;
+}
+
+.brandMark {
+  font-size: 18px;
   font-weight: 700;
-  color: var(--color-primary);
-  letter-spacing: -0.5px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--dna-ink);
+}
+
+.brandDash {
+  width: 28px;
+  height: 3px;
+  background: var(--dna-accent);
 }
 
 .nav {
   display: flex;
   flex-direction: column;
-  padding: 8px 10px;
-  gap: 2px;
+  padding: 4px 12px;
+  gap: 4px;
 }
 
 .navItem {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 10px 12px;
   border: none;
-  border-radius: var(--radius-sm);
+  clip-path: var(--cut-xs);
   background: transparent;
-  color: var(--color-subText);
+  color: var(--dna-muted);
   font-size: 14px;
   font-weight: 500;
-  transition: background 0.15s, color 0.15s;
   text-align: left;
-  width: 100%;
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    color var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
 }
 
 .navItem:hover {
-  background: var(--color-background);
-  color: var(--color-text);
+  background: var(--dna-surface-subtle);
+  color: var(--dna-ink);
+}
+
+.navItem:active {
+  transform: scale(0.98);
 }
 
 .navItem.active {
-  background: #EBF0FF;
-  color: var(--color-primary);
+  background: var(--dna-accent-soft);
+  color: var(--dna-accent-text);
+  font-weight: 600;
 }
 
-.icon {
+.navItem.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background: var(--dna-accent);
+}
+
+.iconPill {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .label {
   line-height: 1;
+}
+
+.footer {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--dna-hairline);
+}
+
+.themeToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  clip-path: var(--cut-xs);
+  background: transparent;
+  color: var(--dna-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition:
+    background-color var(--dur-micro) var(--ease-shutter),
+    color var(--dur-micro) var(--ease-shutter),
+    transform var(--dur-micro) var(--ease-shutter);
+}
+
+.themeToggle:hover {
+  background: var(--dna-surface-subtle);
+  color: var(--dna-ink);
+}
+
+.themeToggle:active {
+  transform: scale(0.98);
 }
 
 @media (max-width: 768px) {
@@ -70,18 +139,19 @@
     height: calc(var(--bottom-nav-height) + var(--safe-bottom));
     padding-bottom: var(--safe-bottom);
     border-right: none;
-    border-top: 1px solid var(--color-border);
-    z-index: 50;
+    border-top: 1px solid var(--dna-border-solid);
+    z-index: var(--z-drawer);
   }
 
-  .brand {
+  .brand,
+  .footer {
     display: none;
   }
 
   .nav {
     flex-direction: row;
     height: var(--bottom-nav-height);
-    padding: 4px 6px;
+    padding: 4px 8px;
     gap: 0;
   }
 
@@ -89,19 +159,43 @@
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
-    padding: 6px 2px;
+    gap: 3px;
+    padding: 4px 2px;
+    clip-path: none;
     font-size: 11px;
     text-align: center;
   }
 
-  .navItem:hover {
+  .navItem:hover,
+  .navItem.active {
     background: transparent;
   }
 
-  .navItem.active {
-    background: transparent;
-    color: var(--color-primary);
+  .navItem.active::before {
+    display: none;
+  }
+
+  .iconPill {
+    width: 48px;
+    height: 26px;
+    clip-path: var(--cut-xs);
+    transition:
+      background-color var(--dur-micro) var(--ease-shutter),
+      color var(--dur-micro) var(--ease-shutter),
+      transform var(--dur-micro) var(--ease-shutter);
+  }
+
+  .navItem.active .iconPill {
+    background: var(--dna-accent-soft);
+    color: var(--dna-accent-text);
+  }
+
+  .navItem.active .label {
+    color: var(--dna-accent-text);
     font-weight: 600;
+  }
+
+  :global(html[data-keyboard-open="true"]) .sidebar {
+    display: none;
   }
 }
