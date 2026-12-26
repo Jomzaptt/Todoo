@@ -1,0 +1,340 @@
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  border-left: 3px solid transparent;
+  margin-bottom: 10px;
+  transition: box-shadow 0.15s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card.overdueSoon {
+  border-left-color: var(--color-warning);
+}
+
+.card.overdueCritical {
+  border-left-color: var(--color-danger);
+}
+
+.card.striked {
+  opacity: 0.6;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strikeBtn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-border);
+  transition: color 0.15s;
+}
+
+.strikeBtn.ready,
+.strikeBtn.checked {
+  color: var(--color-success);
+}
+
+.circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+
+.titleArea {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.titleInput {
+  flex: 1;
+  border: 1px solid transparent;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  outline: none;
+  min-width: 0;
+}
+
+.titleInput:focus {
+  border-color: var(--color-primary);
+  background: #fff;
+}
+
+.titleText {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.titleReady {
+  color: var(--color-success);
+}
+
+.titleStriked {
+  text-decoration: line-through;
+}
+
+.categoryTag {
+  font-size: 11px;
+  color: var(--color-subText);
+  background: var(--color-background);
+  padding: 2px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.overdueBadge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #FFF3E0;
+  color: var(--color-warning);
+  font-weight: 500;
+}
+
+.overdueBadgeCritical {
+  background: #FFEBEE;
+  color: var(--color-danger);
+}
+
+.expandBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  color: var(--color-subText);
+  border-radius: 6px;
+}
+
+.expandBtn:hover {
+  background: var(--color-background);
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border);
+  outline: none;
+  touch-action: pan-y;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.slider:disabled {
+  opacity: 0.5;
+}
+
+.progressText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-subText);
+  width: 38px;
+  text-align: right;
+}
+
+.progressReady {
+  color: var(--color-success);
+}
+
+.details {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.field {
+  margin-bottom: 12px;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-subText);
+  margin-bottom: 4px;
+}
+
+.value {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+.textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.deadlineRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dateInput {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 13px;
+  outline: none;
+}
+
+.dateInput:focus {
+  border-color: var(--color-primary);
+}
+
+.clearBtn {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-subText);
+  font-size: 12px;
+}
+
+.badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.chipRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 5px 14px;
+  border-radius: 14px;
+  border: 1.5px solid;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chipActive {
+  font-weight: 600;
+}
+
+.dangerZone {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.deleteBtn:hover {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 14px;
+  }
+
+  .strikeBtn,
+  .expandBtn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .titleInput,
+  .textarea,
+  .dateInput {
+    font-size: 16px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}

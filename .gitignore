@@ -1,46 +1,36 @@
-﻿# Dependencies
-node_modules/
-
-# Build outputs
+﻿node_modules/
 dist/
-dist-electron/
-release/
-web-build/
+src-tauri/target/
+src-tauri/gen/schemas/
 
-# Expo & native
-.expo/
-expo-env.d.ts
-apps/mobile/ios/
-apps/mobile/android/
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-.metro-health-check*
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+android/local.properties
+local.properties
 
-# Release artifacts & logs
 *.apk
 *.aab
 *.ipa
 *.exe
+*.msi
 *.dmg
 *.AppImage
 *.log
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-pnpm-debug.*
-
-# TypeScript & local env
 *.tsbuildinfo
+
 .env
 .env*.local
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
 *.pem
 
-# Editor, OS & local AI settings
 .DS_Store
 Thumbs.db
 .claude/

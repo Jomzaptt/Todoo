@@ -1,0 +1,31 @@
+.app {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  background: var(--color-background);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-subText);
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .content {
+    padding: calc(16px + var(--safe-top)) 16px calc(var(--bottom-nav-height) + var(--safe-bottom) + 20px);
+  }
+}

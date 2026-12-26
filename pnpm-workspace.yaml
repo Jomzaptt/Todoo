@@ -1,16 +1,3 @@
-packages:
-  - "apps/*"
-  - "packages/*"
 allowBuilds:
-  electron: true
+  "@tauri-apps/cli": true
   esbuild: true
-hoistPattern:
-  - "*"
-  - "!@types/react"
-  - "!@types/react-dom"
-packageExtensions:
-  "@react-native-community/slider":
-    peerDependencies:
-      react: "*"
-      react-native: "*"
-      "@types/react": "*"

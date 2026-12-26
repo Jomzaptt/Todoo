@@ -1,51 +1,43 @@
 # CLAUDE.md
 
-Todoo is a pnpm monorepo containing the desktop app (`apps/desktop`), mobile app (`apps/mobile`), and shared domain core (`packages/core`).
+Todoo is a unified cross-platform task management app: one responsive React 19 + Vite 6 + CSS Modules frontend wrapped by **Tauri v2 (Rust)** on desktop (`src-tauri/`) and **Capacitor 9** on Android (`android/`).
 
-## Workspace Commands
+## Commands
 
 ```bash
-pnpm install              # Install all workspace dependencies
-pnpm dev:desktop          # Start Electron + Vite desktop dev server
-pnpm build:desktop        # Typecheck and build desktop app
-pnpm dev:mobile           # Start Expo dev server
-pnpm android:mobile       # Run Android build
-pnpm ios:mobile           # Run iOS build
-pnpm web:mobile           # Run Expo web preview
-pnpm typecheck            # Run TypeScript checks across all apps
+pnpm install              # Install dependencies
+pnpm dev                  # Run Vite browser preview (localStorage fallback)
+pnpm typecheck            # Run TypeScript check
+pnpm build                # Typecheck and build dist/
+pnpm dev:desktop          # Launch Tauri v2 desktop dev window
+pnpm build:desktop        # Build native Rust desktop binary & NSIS installer
+pnpm sync:android         # Build dist/ and sync Capacitor Android project
 ```
 
 ## Architecture
 
-### Shared Core (`packages/core` -> `@todoo/core`)
-- Pure TypeScript (only depends on `dayjs`, zero React/Zustand/UI deps — safe for Electron main process, desktop React 18, and mobile React 19):
-  - `types.ts`: `Category`, `Task`, `TaskWithCategory`, `ImportanceLevel`, `UrgencyLevel`, `Quadrant`, `PeriodType`, `SettlementData`, `SettlementSnapshot`, `TodoRepository`
-  - `theme.ts`: semantic `colors` palette
-  - `date.ts`: `todayKey`, `getWeekKey`, `getMonthKey`, `daysUntil`, `formatDateLocal`, `isOverdue`, `getOverdueDays`, `getWeekDateRange`, `getMonthDateRange`
-  - `priorities.ts`: Eisenhower Matrix labels/colors, `getUrgency`, `getQuadrant`, `sortBySuggestion`
-  - `store.ts`: `createTodoStoreSlice(repo)` framework-agnostic store slice consumed by each app's own `zustand` `create(...)`.
+### Domain Core (`src/core/`)
+- `types.ts`: `Category`, `Task`, `TaskWithCategory`, `ImportanceLevel`, `UrgencyLevel`, `Quadrant`, `PeriodType`, `SettlementData`, `SettlementSnapshot`, `TodoRepository`
+- `theme.ts`: semantic `colors` palette
+- `date.ts`: `todayKey`, `getWeekKey`, `getMonthKey`, `daysUntil`, `formatDateLocal`, `isOverdue`, `getOverdueDays`, `getWeekDateRange`, `getMonthDateRange`
+- `priorities.ts`: Eisenhower Matrix labels/colors, `getUrgency`, `getQuadrant`, `sortBySuggestion`
+- `store.ts`: `createTodoStoreSlice(repo)` consumed by `src/store/useTodoStore.ts`
 
-### Desktop (`apps/desktop` -> `@todoo/desktop`)
-- Electron 33 + Vite 6 + React 18 + CSS Modules + `sql.js` (`todoo.db` in `app.getPath('userData')`).
-- Main process (`electron/database.ts`, `electron/main.ts`, `electron/preload.ts`) exposes `window.electronAPI`; renderer wraps it in `src/api.ts` implementing `TodoRepository`.
+### Unified Storage (`src/storage/`)
+- `sqlRepository.ts`: single source of truth for all SQLite DDL (`categories`, `tasks`, `task_daily_state`, `settlement_snapshots`, `app_meta`), CRUD, 7-day rollover archival/cleanup, and settlement snapshot aggregation.
+- `driver.ts` + `index.ts` auto-selects platform driver at runtime:
+  - **Desktop (`tauriDriver.ts`)**: invokes Rust commands `db_exec`, `db_run`, `db_query` backed by bundled `rusqlite` (`todoo.db` in `app_data_dir`, WAL enabled) in `src-tauri/src/lib.rs`.
+  - **Android (`capacitorDriver.ts`)**: uses `@capacitor-community/sqlite` (`todoo` database).
+  - **Browser (`webRepository.ts`)**: `localStorage` fallback for `pnpm dev`.
 
-### Mobile (`apps/mobile` -> `@todoo/mobile`)
-- Expo 54 + React Native 0.81 + React 19 + React Navigation bottom tabs.
-- `src/db.ts` implements `TodoRepository` with dual storage (`expo-sqlite` on native, `localStorage` on web).
-
-### SQLite Schema (Shared Contract)
-Both desktop and mobile maintain 5 matching tables: `categories`, `tasks`, `task_daily_state`, `settlement_snapshots`, `app_meta`. Any schema change must be applied to both `apps/desktop/electron/database.ts` and `apps/mobile/src/db.ts`.
-
-### Screens (Both Apps)
-- Today (`今日`)
-- Categories (`分类` / `任务`)
-- Suggestions (`建议`)
-- Archived (`归档`)
-- Settlement (`结算`)
+### Responsive UI (`src/components/`, `src/screens/`)
+- Breakpoint at `768px`: left `220px` sidebar on desktop, fixed bottom 5-tab navigation bar with `env(safe-area-inset-top/bottom)` on mobile.
+- Screens: `TodayScreen`, `CategoriesScreen`, `SuggestionsScreen`, `ArchivedScreen`, `SettlementScreen`.
+- Task inputs and progress sliders buffer drafts locally and commit on blur / pointer-up to avoid per-keystroke SQL churn.
 
 ## Business Rules & Conventions
-- Progress must reach 100% before a task can be struck (`isStriked`); struck tasks are not deleted.
-- Daily rollover archives tasks struck on a previous day (`isArchived: true`).
-- Suggestion ordering: Q1 -> Q2 -> Q3 -> Q4 (`important` & `secondary` count as important; `daysUntil <= 3` counts as urgent), then earlier deadline (overdue first), then lower progress.
-- UI language is Chinese; **no emoji in UI**.
-- Never commit `*.apk`, `*.exe`, `*.log`, `dist/`, `dist-electron/`, `release/`, or `.claude/`.
+- Progress must reach 100% before a task can be struck (`isStriked`).
+- Daily rollover archives tasks struck on earlier days and purges archived tasks older than 7 days.
+- Suggestion ordering: Q1 -> Q2 -> Q3 -> Q4 (`important` & `secondary` count as important; `daysUntil <= 3` counts as urgent), then earlier deadline, then lower progress.
+- UI text is in Chinese; **no emoji in UI**.
+- Never commit `*.apk`, `*.exe`, `*.msi`, `*.log`, `dist/`, `src-tauri/target/`, `android/app/build/`, or `.claude/`.

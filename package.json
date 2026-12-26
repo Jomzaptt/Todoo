@@ -1,16 +1,38 @@
 {
-  "name": "todoo-monorepo",
+  "name": "todoo",
+  "version": "2.0.0",
+  "description": "Todoo - Cross-platform task management app (Web + Tauri Rust + Capacitor Android)",
   "private": true,
-  "packageManager": "pnpm@12.25.1",
+  "type": "module",
   "scripts": {
-    "dev:desktop": "pnpm --filter @todoo/desktop dev",
-    "build:desktop": "pnpm --filter @todoo/desktop build",
-    "typecheck:desktop": "pnpm --filter @todoo/desktop typecheck",
-    "dev:mobile": "pnpm --filter @todoo/mobile start",
-    "web:mobile": "pnpm --filter @todoo/mobile web",
-    "android:mobile": "pnpm --filter @todoo/mobile android",
-    "ios:mobile": "pnpm --filter @todoo/mobile ios",
-    "typecheck:mobile": "pnpm --filter @todoo/mobile typecheck",
-    "typecheck": "pnpm -r typecheck"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "dev:desktop": "tauri dev",
+    "build:desktop": "tauri build",
+    "sync:android": "pnpm build && cap sync android",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@tauri-apps/api": "^2.13.0",
+    "dayjs": "^1.11.20",
+    "lucide-react": "^1.96.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.9.2",
+    "vite": "^6.0.3"
   }
 }
