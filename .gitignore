@@ -1,0 +1,46 @@
+﻿# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+release/
+web-build/
+
+# Expo & native
+.expo/
+expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+
+# Release artifacts & logs
+*.apk
+*.aab
+*.ipa
+*.exe
+*.dmg
+*.AppImage
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+
+# TypeScript & local env
+*.tsbuildinfo
+.env
+.env*.local
+*.pem
+
+# Editor, OS & local AI settings
+.DS_Store
+Thumbs.db
+.claude/
