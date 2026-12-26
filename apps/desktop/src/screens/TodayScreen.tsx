@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTodoStore } from '../store/useTodoStore';
 import TaskCard from '../components/TaskCard';
-import { getOverdueDays } from '../utils/date';
+import { getOverdueDays } from '@todoo/core';
 import styles from './TodayScreen.module.css';
 
 export default function TodayScreen() {

@@ -10,7 +10,7 @@ import { SettlementScreen } from "./src/screens/SettlementScreen";
 import { DailySuggestionsScreen } from "./src/screens/DailySuggestionsScreen";
 import { ArchivedTasksScreen } from "./src/screens/ArchivedTasksScreen";
 import { Feather } from "@expo/vector-icons";
-import { colors } from "./src/theme";
+import { colors } from "@todoo/core";
 
 type RootTabs = {
   Today: undefined;

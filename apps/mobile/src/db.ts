@@ -1,7 +1,19 @@
 import { Platform } from "react-native";
 import * as SQLite from "expo-sqlite";
-import { Category, ImportanceLevel, SettlementData, SettlementSnapshot, Task, TaskWithCategory } from "./types";
-import { formatDateLocal, getMonthKey, getWeekKey, todayKey } from "./utils/date";
+import {
+  formatDateLocal,
+  getMonthDateRange,
+  getMonthKey,
+  getWeekDateRange,
+  getWeekKey,
+  todayKey,
+  type Category,
+  type ImportanceLevel,
+  type SettlementData,
+  type SettlementSnapshot,
+  type Task,
+  type TaskWithCategory,
+} from "@todoo/core";
 
 const isWeb = Platform.OS === "web";
 const db = isWeb ? null : SQLite.openDatabaseSync("todoo.db");
@@ -78,22 +90,6 @@ const mapTask = (row: Record<string, unknown>): Task => ({
   updatedAt: String(row.updatedAt),
   lastActiveDate: String(row.lastActiveDate),
 });
-
-const getWeekDateRange = (date: string): { start: string; end: string } => {
-  const base = new Date(`${date}T00:00:00`);
-  const start = new Date(base);
-  start.setDate(base.getDate() - base.getDay());
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-  return { start: formatDateLocal(start), end: formatDateLocal(end) };
-};
-
-const getMonthDateRange = (date: string): { start: string; end: string } => {
-  const [year, month] = date.split("-").map(Number);
-  const start = new Date(year, month - 1, 1);
-  const end = new Date(year, month, 0);
-  return { start: formatDateLocal(start), end: formatDateLocal(end) };
-};
 
 const attachCategoryName = (tasks: Task[], categories: Category[]): TaskWithCategory[] => {
   const categoryMap = new Map(categories.map((category) => [category.id, category.name]));

@@ -2,8 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTodoStore } from "../store/useTodoStore";
-import { colors } from "../theme";
-import { TaskWithCategory } from "../types";
+import { colors, type TaskWithCategory } from "@todoo/core";
 
 export function ArchivedTasksScreen() {
   const { archivedTasks, unarchiveTask, deleteTask } = useTodoStore();

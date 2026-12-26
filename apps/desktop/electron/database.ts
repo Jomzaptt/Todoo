@@ -2,6 +2,23 @@ import initSqlJs, { Database as SqlJsDatabase } from 'sql.js';
 import path from 'path';
 import fs from 'fs';
 import { app } from 'electron';
+import {
+  getMonthDateRange,
+  getMonthKey,
+  getWeekDateRange,
+  getWeekKey,
+  todayKey,
+  type Category,
+  type CreateTaskParams,
+  type ImportanceLevel,
+  type SettlementData,
+  type SettlementSnapshot,
+  type Task,
+  type TaskWithCategory,
+  type UpdateTaskPatch,
+} from '@todoo/core';
+
+export type { CreateTaskParams, UpdateTaskPatch };
 
 let db: SqlJsDatabase | null = null;
 let dbPath = '';
@@ -48,107 +65,7 @@ function execute(sql: string, params: unknown[] = []): void {
   conn.run(sql, params);
 }
 
-// Types matching the renderer
 
-export interface Category {
-  id: number;
-  name: string;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type ImportanceLevel = 'important' | 'secondary' | 'minor' | 'optional';
-
-export interface Task {
-  id: number;
-  categoryId: number;
-  title: string;
-  note: string;
-  deadline: string | null;
-  importanceLevel: ImportanceLevel;
-  progress: number;
-  isStriked: boolean;
-  isArchived: boolean;
-  strikedDate: string | null;
-  createdAt: string;
-  updatedAt: string;
-  lastActiveDate: string;
-}
-
-export interface TaskWithCategory extends Task {
-  categoryName: string;
-}
-
-export interface SettlementData {
-  total: number;
-  completed: number;
-  completionRate: number;
-}
-
-export interface SettlementSnapshot extends SettlementData {
-  periodType: 'day' | 'week' | 'month';
-  periodKey: string;
-  createdAt: string;
-}
-
-export interface CreateTaskParams {
-  categoryId: number;
-  title: string;
-  note?: string;
-  deadline?: string | null;
-  importanceLevel?: ImportanceLevel;
-}
-
-export interface UpdateTaskPatch {
-  title?: string;
-  note?: string;
-  deadline?: string | null;
-  importanceLevel?: ImportanceLevel;
-  progress?: number;
-}
-
-// Helpers
-
-function todayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function formatDateLocal(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function getWeekDateRange(date: string): { start: string; end: string } {
-  const base = new Date(`${date}T00:00:00`);
-  const dayOfWeek = base.getDay();
-  const start = new Date(base);
-  start.setDate(base.getDate() - dayOfWeek);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-  return { start: formatDateLocal(start), end: formatDateLocal(end) };
-}
-
-function getMonthDateRange(date: string): { start: string; end: string } {
-  const [year, month] = date.split('-').map(Number);
-  const start = new Date(year, month - 1, 1);
-  const end = new Date(year, month, 0);
-  return { start: formatDateLocal(start), end: formatDateLocal(end) };
-}
-
-function getWeekKey(date: string): string {
-  const d = new Date(`${date}T00:00:00`);
-  const startOfWeek = new Date(d);
-  startOfWeek.setDate(d.getDate() - d.getDay());
-  return `${startOfWeek.getFullYear()}-W${String(startOfWeek.getMonth() + 1).padStart(2, '0')}${String(startOfWeek.getDate()).padStart(2, '0')}`;
-}
-
-function getMonthKey(date: string): string {
-  return date.substring(0, 7);
-}
 
 // Database initialization
 

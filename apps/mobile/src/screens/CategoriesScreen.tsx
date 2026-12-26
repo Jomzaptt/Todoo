@@ -3,10 +3,7 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTodoStore } from "../store/useTodoStore";
-import { colors } from "../theme";
-import { ImportanceLevel } from "../types";
-import { formatDateLocal } from "../utils/date";
-import { importanceLabelMap } from "../utils/priorities";
+import { colors, formatDateLocal, importanceLabelMap, type ImportanceLevel } from "@todoo/core";
 
 const levelOptions: ImportanceLevel[] = ["important", "secondary", "minor", "optional"];
 

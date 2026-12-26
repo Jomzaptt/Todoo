@@ -1,9 +1,7 @@
 import { useState, useCallback } from 'react';
 import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
-import type { TaskWithCategory } from '../types';
+import { getOverdueDays, getQuadrant, getUrgency, importanceColorMap, importanceLabelMap, quadrantColorMap, quadrantLabelMap, urgencyColorMap, urgencyLabelMap, type TaskWithCategory } from '@todoo/core';
 import { useTodoStore } from '../store/useTodoStore';
-import { importanceLabelMap, importanceColorMap, urgencyLabelMap, urgencyColorMap, quadrantLabelMap, quadrantColorMap, getUrgency, getQuadrant } from '../utils/priorities';
-import { getOverdueDays } from '../utils/date';
 import ConfirmDialog from './ConfirmDialog';
 import styles from './TaskCard.module.css';
 

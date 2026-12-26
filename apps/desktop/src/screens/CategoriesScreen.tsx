@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2, Edit3 } from 'lucide-react';
 import { useTodoStore } from '../store/useTodoStore';
-import type { ImportanceLevel } from '../types';
-import { importanceLabelMap, importanceColorMap } from '../utils/priorities';
+import { importanceColorMap, importanceLabelMap, type ImportanceLevel } from '@todoo/core';
 import ConfirmDialog from '../components/ConfirmDialog';
 import styles from './CategoriesScreen.module.css';
 

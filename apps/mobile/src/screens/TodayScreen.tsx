@@ -2,9 +2,8 @@ import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TaskCard } from "../components/TaskCard";
-import { colors } from "../theme";
+import { colors, isOverdue } from "@todoo/core";
 import { useTodoStore } from "../store/useTodoStore";
-import { isOverdue } from "../utils/date";
 
 export function TodayScreen() {
   const { loading, todayTasks, currentDate, categories, saveTask, setTaskProgress, toggleStrike, deleteTask } = useTodoStore();

@@ -2,10 +2,10 @@ import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/dat
 import Slider from "@react-native-community/slider";
 import { useEffect, useState } from "react";
 import { Alert, Animated, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors } from "../theme";
-import { ImportanceLevel, TaskWithCategory } from "../types";
-import { formatDateLocal, getOverdueDays } from "../utils/date";
 import {
+  colors,
+  formatDateLocal,
+  getOverdueDays,
   getQuadrant,
   getUrgency,
   importanceColorMap,
@@ -14,7 +14,9 @@ import {
   quadrantLabelMap,
   urgencyColorMap,
   urgencyLabelMap,
-} from "../utils/priorities";
+  type ImportanceLevel,
+  type TaskWithCategory,
+} from "@todoo/core";
 
 interface TaskCardProps {
   task: TaskWithCategory;

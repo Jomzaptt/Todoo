@@ -3,9 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SimpleTaskCard } from "../components/SimpleTaskCard";
 import { useTodoStore } from "../store/useTodoStore";
-import { colors } from "../theme";
-import { Quadrant } from "../types";
-import { getQuadrant, quadrantColorMap, quadrantLabelMap } from "../utils/priorities";
+import { colors, getQuadrant, quadrantColorMap, quadrantLabelMap, type Quadrant } from "@todoo/core";
 
 type FilterValue = "all" | Quadrant;
 

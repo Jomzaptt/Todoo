@@ -1,8 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../theme";
-import { TaskWithCategory } from "../types";
-import { getOverdueDays } from "../utils/date";
-import { getQuadrant, quadrantColorMap, quadrantLabelMap } from "../utils/priorities";
+import { colors, getOverdueDays, getQuadrant, quadrantColorMap, quadrantLabelMap, type TaskWithCategory } from "@todoo/core";
 
 interface SimpleTaskCardProps {
   task: TaskWithCategory;
